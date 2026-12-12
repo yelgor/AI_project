@@ -31,7 +31,9 @@ def score_record(manifest,archive,goal):
     if not all(math.isfinite(v) and v>=0 for v in (elapsed,outage,length)):
         raise ValueError('Invalid recorded physical metrics')
     success=bool(metrics.get('success'))
-    reward=(50. if success else -20.)+progress-.5*elapsed-outage-.05*length
+    # The terminal term dominates time/outage at the supported mission budgets,
+    # so a quick failure cannot beat an expensive successful mission.
+    reward=(5000. if success else -5000.)+progress-.5*elapsed-outage-.05*length
     return {'reward':reward,'success':success,'progress_m':progress,'duration_sim_s':elapsed,
             'outage_s':outage,'path_length_m':length,'observations':len(observations)}
 
@@ -93,7 +95,9 @@ def train(args):
             if not identity or not archive.exists():raise RuntimeError(result.get('reason','No physical episode archive'))
             measured=score_record(result,archive,case['goal'])
             row={'phase':phase,'generation':generation,'candidate':candidate,'field':field,
-                 'experiment_id':identity,'status':result['status'],'reference_sha256':digest,**measured}
+                 'experiment_id':identity,'status':result['status'],'reference_sha256':digest,
+                 'candidate_sha256':hashlib.sha256(content.encode()).hexdigest(),
+                 'software':result.get('software',{}),'navigation_software':result.get('navigation_software',{}),**measured}
         except Exception as error:
             row={'phase':phase,'generation':generation,'candidate':candidate,'field':field,
                  'status':'SETUP_OR_RUN_FAILED','reason':str(error),'reference_sha256':digest}
@@ -119,7 +123,7 @@ def train(args):
         'train_fields':train_fields,'validation_fields':val_fields,'heldout_test_fields':split['test'],
         'case':case,'timeout_s':args.timeout,'recovery_behavior':args.recovery,
         'selected_generation':best[2],'selected_candidate':best[3],
-        'training_log':history,'reward':'50 success else -20 + distance progress - 0.5*sim_seconds - outage_seconds - 0.05*path_metres',
+        'training_log':history,'reward':'5000 success else -5000 + distance progress - 0.5*sim_seconds - outage_seconds - 0.05*path_metres',
         'attempts_file':'physical-attempts.jsonl','trainer_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
     (output/'model.json').write_text(json.dumps(final,indent=2,allow_nan=False)+'\n')
     print('Physical training completed:',output/'model.json',flush=True)

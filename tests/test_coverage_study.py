@@ -78,8 +78,11 @@ class CoverageStudyTests(unittest.TestCase):
                 z.writestr('episode/timeline.jsonl',''.join(json.dumps(e)+'\n' for e in events))
             manifest={'metrics':{'success':True,'duration_sim_s':4,'outage_s':1,'path_length_m':2}}
             result=score_record(manifest,archive,[3,0])
-            self.assertAlmostEqual(result['reward'],48.9)
+            self.assertAlmostEqual(result['reward'],4998.9)
             self.assertEqual(result['observations'],1)
+            slow={'metrics':{'success':True,'duration_sim_s':90,'outage_s':90,'path_length_m':50}}
+            failure={'metrics':{'success':False,'duration_sim_s':1,'outage_s':0,'path_length_m':0}}
+            self.assertGreater(score_record(slow,archive,[3,0])['reward'],score_record(failure,archive,[3,0])['reward'])
 
     def test_physical_training_stops_on_setup_failure_without_model(self):
         root=Path(__file__).resolve().parents[1]

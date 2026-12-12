@@ -207,7 +207,7 @@ class Experiments:
                 'observations':[],'consumed':0,'model_version':0,'map':None,'target':None,
                 'bad_since':None,'good_since':None,'degraded_at':None,'recovered_at':None,'last_recovery_time_s':None,
                 'last_arrival':now,'last_pose_event':-math.inf,'length':0.,'recovery_length':0.,
-                'route_index':0,'route_started':False,'rejected':set(),'replans':0,'return_count':0,
+                'route_index':0,'route_started':False,'rejected':set(),'replans':0,'return_count':0,'mission_plan_count':0,
                 'coverage_model':coverage_model,'coverage_visited':[pose['position'][:2]] if coverage_model else [],
                 'coverage_rejected':set(),'coverage_target':None,'coverage_final':False,
                 'signal_bad':None,'signal_accounted_at':now,'outage_s':0.,'outage_current_s':0.,'outage_longest_s':0.,
@@ -307,6 +307,7 @@ class Experiments:
                                    r['time']-r['degraded_at'] if r['degraded_at'] is not None else None),
                 'path_length_m':r['length'],'recovery_path_length_m':r['recovery_length'],
                 'observation_count':len(r['observations']),'replans':r['replans'],'return_count':r['return_count'],
+                'additional_measurements':0,'exploration_cost_m':0.,
                 'outage_s':r['outage_s'],'longest_outage_s':r['outage_longest_s'],
                 'operator_interventions':int(status=='CANCELLED' and reason!='Survey complete without link degradation'),
                 'loss_line_of_sight':r['loss_line_of_sight'],
@@ -492,18 +493,22 @@ class Experiments:
             selected=decision(graph,config['mission_policy'],r['observations'],r['pose']['position'],r['time'],
                 config['timeout_s']-(r['time']-r['start_time']),r['coverage_visited'],rejected,
                 r['coverage_model']['weights'])
-            point=goal if selected['final'] else selected['position']
+            if selected['final']:
+                point=goal
+            else:
+                xy=selected['position'];origin=r['pose']['position']
+                point=[*xy,math.atan2(xy[1]-origin[1],xy[0]-origin[0])]
             with self.lock:
                 if generation!=self.generation or not self.active():return
             try:path=self.session.runtime('/nav/plan',{'position':point,'start':r['pose']['position'][:2]})
             except (ValueError,TimeoutError):
                 if selected['final']:raise ValueError('Final mission goal is unreachable by Nav2')
-                rejected.add(tuple(point));continue
+                rejected.add(tuple(point[:2]));continue
             with self.lock:
                 if generation!=self.generation or not self.active():return
                 live=self.run;live.update(route_started=True,coverage_target=list(point[:2]),
                     coverage_final=selected['final'],coverage_rejected=rejected)
-                live['replans']+=1
+                live['replans']+=int(live['mission_plan_count']>0);live['mission_plan_count']+=1
                 live['target']={'base':point,**path,'coverage_decision':selected}
                 self.transition('SURVEY','Coverage-aware waypoint selected')
                 self.event('route',target={'base':point,**path},coverage_decision=selected,
@@ -630,6 +635,9 @@ class Experiments:
                 with self.lock:
                     if generation!=self.generation: return
                     self.run['route_started']=True; self.transition('SURVEY','Autonomous preconfigured survey waypoint')
+                    if config['continue_mission']:
+                        self.run['replans']+=int(self.run['mission_plan_count']>0)
+                        self.run['mission_plan_count']+=1
                     self.event('route',target={'base':point,**path})
                     self.run['navigation']=self.session.runtime('/nav/goal',{'position':point})
 

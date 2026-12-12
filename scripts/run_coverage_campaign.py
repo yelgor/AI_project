@@ -77,7 +77,8 @@ def main():
     (args.output/'summary.json').write_text(json.dumps({'field':args.field,'case':case,'reference_sha256':reference_hash,
         'model_sha256':hashlib.sha256(model_path.read_bytes()).hexdigest(),'attempts':results},indent=2,allow_nan=False)+'\n')
     keys=('field','case','evaluation_policy','repeat','experiment_id','status','reason','success',
-          'duration_sim_s','outage_s','longest_outage_s','path_length_m','return_count','replans','observation_count')
+          'duration_sim_s','outage_s','longest_outage_s','path_length_m','return_count','replans',
+          'observation_count','additional_measurements','exploration_cost_m')
     with (args.output/'attempts.csv').open('w',newline='') as f:
         writer=csv.DictWriter(f,fieldnames=keys,lineterminator='\n');writer.writeheader()
         for result in results:
