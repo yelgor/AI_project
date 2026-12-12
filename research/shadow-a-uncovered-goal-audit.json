@@ -1,0 +1,131 @@
+{
+  "purpose": "offline_oracle_screening_only",
+  "field": "shadow-a",
+  "reference_dataset_id": "20261025T085053Z-a257e909",
+  "reference_sha256": "6e04dd32f2601f093cf034670ea2e97655cbf86dae0e55a0b42d5f3cfcbdcc1d",
+  "radio_field_sha256": "aa45814ab94df64e6218f960d43bc8accf665d9fcfad613b637e00c3f69e94ca",
+  "software": {
+    "sionna-rt": "2.2.0",
+    "mitsuba": "3.9.1",
+    "drjit": "1.5.0",
+    "numpy": "2.5.4"
+  },
+  "height_m": 0.83228,
+  "grid_step_m": 1.0,
+  "clearance_m": 0.5,
+  "threshold_dbm": -47.0,
+  "start_xy_m": [
+    7.0,
+    -6.0
+  ],
+  "goal_xy_m": [
+    4.0,
+    3.0
+  ],
+  "ordinary_grid_route": {
+    "length_m": 12.0,
+    "below_threshold_samples": 7,
+    "longest_below_threshold_sample_run": 7,
+    "unknown_samples": 0,
+    "samples": [
+      {
+        "xy_m": [
+          7.0,
+          -6.0
+        ],
+        "rssi_dbm": -43.08435415874964
+      },
+      {
+        "xy_m": [
+          7.0,
+          -5.0
+        ],
+        "rssi_dbm": -37.74434999628309
+      },
+      {
+        "xy_m": [
+          7.0,
+          -4.0
+        ],
+        "rssi_dbm": -37.86692927207781
+      },
+      {
+        "xy_m": [
+          7.0,
+          -3.0
+        ],
+        "rssi_dbm": -40.0510354782056
+      },
+      {
+        "xy_m": [
+          7.0,
+          -2.0
+        ],
+        "rssi_dbm": -40.977693095012356
+      },
+      {
+        "xy_m": [
+          7.0,
+          -1.0
+        ],
+        "rssi_dbm": -43.75227572282735
+      },
+      {
+        "xy_m": [
+          7.0,
+          0.0
+        ],
+        "rssi_dbm": -53.11830559959337
+      },
+      {
+        "xy_m": [
+          7.0,
+          1.0
+        ],
+        "rssi_dbm": -57.83117521918865
+      },
+      {
+        "xy_m": [
+          7.0,
+          2.0
+        ],
+        "rssi_dbm": -64.56844663507985
+      },
+      {
+        "xy_m": [
+          7.0,
+          3.0
+        ],
+        "rssi_dbm": -61.715795270933825
+      },
+      {
+        "xy_m": [
+          6.0,
+          3.0
+        ],
+        "rssi_dbm": -71.3658956373139
+      },
+      {
+        "xy_m": [
+          5.0,
+          3.0
+        ],
+        "rssi_dbm": -75.70783377329755
+      },
+      {
+        "xy_m": [
+          4.0,
+          3.0
+        ],
+        "rssi_dbm": -66.56444275115491
+      }
+    ]
+  },
+  "oracle_sampled_good_route": null,
+  "limitations": [
+    "4-neighbour grid, not Nav2 or Gazebo motion",
+    "RSSI known only at grid points; no guarantee between samples",
+    "oracle route uses full reference, forbidden to online agents and baselines",
+    "a missing route only means none exists in this finite grid under these constraints"
+  ]
+}
