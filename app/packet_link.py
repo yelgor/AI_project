@@ -21,13 +21,14 @@ class PacketLink:
         self.delay_sum=0.;self.delay_max=0.
 
     def update(self, now, signal):
-        # Each slot generates one packet and allows one attempt, based on the
-        # last observed RSSI. All timestamps and delays are simulation time.
+        # Each slot generates one packet and allows at most two attempts, based
+        # on the last observed RSSI. Spare capacity can drain a blackout queue.
         while self.next_slot<=now+1e-9:
             t=self.next_slot;self.generated+=1
             if len(self.queue)>=self.queue_limit:self.dropped+=1
             else:self.queue.append([t,0])
-            if self.queue and self.signal is not None:
+            for _ in range(2):
+                if not self.queue or self.signal is None:break
                 x=max(-40.,min(40.,(self.signal-self.threshold)/3.))
                 probability=1./(1.+math.exp(-x));self.attempts+=1
                 packet=self.queue[0];packet[1]+=1

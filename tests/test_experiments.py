@@ -11,7 +11,7 @@ import numpy as np
 from app.navigation import free, export_map
 from app.scenario import preset, normalize
 from app.radio_maps import RadioMap
-from app.experiments import Experiments, configuration, select_target
+from app.experiments import Experiments, configuration, select_target, target_order
 from app.packet_link import PacketLink
 
 
@@ -263,10 +263,10 @@ class ExperimentTests(unittest.TestCase):
     def test_packet_queue_is_seeded_and_recovers_after_blackout(self):
         def run(seed):
             model=PacketLink(0,-47,seed=seed,rate_hz=4,queue_limit=100,retries=3)
-            model.update(0,None);model.update(2,-20);model.update(4,-20)
-            return model.metrics()
-        a=run(7);self.assertEqual(a,run(7))
-        self.assertGreater(a['delivered'],0);self.assertGreater(a['queued'],0)
+            model.update(0,None);blackout=model.update(2,-20);model.update(4,-20)
+            return blackout,model.metrics()
+        blackout,a=run(7);self.assertEqual((blackout,a),run(7))
+        self.assertGreater(a['delivered'],0);self.assertLess(a['queued'],blackout['queued'])
         self.assertEqual(a['generated'],a['delivered']+a['dropped']+a['queued'])
 
     def test_moving_transmitter_schedule_and_history_reset(self):
@@ -280,6 +280,12 @@ class ExperimentTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             configuration({'tx_changes':[{'at_s':2,'position':[1,1,1]},
                                           {'at_s':1,'position':[2,2,1]}]})
+
+    def test_priority_order_ties_choose_nearest_from_previous_goal(self):
+        route=[[4,0],[1,0],[2,0],[0,2]]
+        self.assertEqual(target_order(route,[1,2,2,1],[0,0],'priority_nearest'),[1,2,0,3])
+        self.assertEqual(target_order(route,[1,2,2,1],[0,0],'given'),[0,1,2,3])
+        with self.assertRaises(ValueError):configuration({'route':[[1,0]],'goal_priorities':[]})
 
     def test_configuration_rejects_invalid_and_large_grid(self):
         for data in ({'bounds':[1,1,0,0]},{'beta':float('nan')},{'bounds':[-100,-100,100,100],'grid_step_m':.3}):

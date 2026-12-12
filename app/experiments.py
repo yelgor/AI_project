@@ -54,6 +54,12 @@ def configuration(data):
         if len(point) not in (2,3): raise ValueError('Route points must be [x,y,yaw?]')
         result['route'].append([finite(v,'route',-100,100) for v in point])
     if len(result['route'])>30: raise ValueError('Maximum 30 waypoints')
+    result['goal_order']=data.get('goal_order','given')
+    if result['goal_order'] not in ('given','priority_nearest'):raise ValueError('Invalid goal_order')
+    priorities=data.get('goal_priorities',[0]*len(result['route']))
+    if not isinstance(priorities,list) or len(priorities)!=len(result['route']):
+        raise ValueError('One goal priority is required per route point')
+    result['goal_priorities']=[finite(value,'goal_priority',0,100) for value in priorities]
     result['label']=str(data.get('label','pilot'))[:100]
     result['pair_id']=str(data.get('pair_id',''))[:100]
     result['history_from']=str(data.get('history_from',''))
@@ -112,6 +118,16 @@ def select_target(candidates, position, plan, last_only=False):
     return best
 
 
+def target_order(route,priorities,position,mode):
+    """Priority first; nearest next goal only breaks equal-priority ties."""
+    remaining=list(range(len(route)));ordered=[];current=position
+    if mode=='given':return remaining
+    while remaining:
+        selected=min(remaining,key=lambda i:(-priorities[i],math.dist(current[:2],route[i][:2]),i))
+        ordered.append(selected);remaining.remove(selected);current=route[selected]
+    return ordered
+
+
 class Experiments:
     def __init__(self, session, start_worker=True):
         self.session=session; self.root=session.root/'experiments'; self.root.mkdir(exist_ok=True)
@@ -157,10 +173,14 @@ class Experiments:
             if abs(config['q_safe_dbm']-coverage_model['configuration']['q_dbm'])>1e-6:
                 raise ValueError('Mission threshold must match the policy training threshold')
         state=self.session.state()
+        if state['robot_status']!='running' or state['scenario']['rx']['mode']!='husky' or not state.get('robot_pose'):
+            raise ValueError('Run Husky with mounted Rx and wait for a current world pose')
         for point in ([config['relay_position']] if config['relay_position'] else [])+[c['position'] for c in config['tx_changes']]:
             validate_position(state['scenario'],point)
-        if state['robot_status']!='running' or state['scenario']['rx']['mode']!='husky':
-            raise ValueError('Run Husky with mounted Rx and wait for a current world pose')
+        order=target_order(config['route'],config['goal_priorities'],state['robot_pose']['position'],config['goal_order'])
+        config['input_goal_indices']=order
+        config['route']=[config['route'][i] for i in order]
+        config['goal_priorities']=[config['goal_priorities'][i] for i in order]
         if state['recording'] or (state['job'] and state['job']['status']=='running'):
             raise ValueError('Finish the current dataset/grid before starting an experiment')
         if not state.get('navigation',{}).get('ready'): raise ValueError('Wait for Nav2 readiness')
@@ -478,7 +498,10 @@ class Experiments:
         with self.lock:
             if generation!=self.generation or not self.active(): return
             live=self.run; live['consumed']=len(r['observations']); live['model_version']+=1
-            live['map']={'model_version':live['model_version'],'cells':cells,'training_indices':model.training_indices,
+            offset=len(r['observations'])-len(history)
+            live['map']={'model_version':live['model_version'],'cells':cells,
+                'training_indices':[offset+i for i in model.training_indices],
+                'training_observation_count':len(history),
                 'observation_count':len(r['observations']),'fit_predict_wall_s':time.monotonic()-started,
                 'display_method':'IDW' if config['method'] in ('B0','B1') else config['method'],
                 'sigma_kind':'latent GPR standard deviation' if config['method'].startswith('GPR') else None}
@@ -527,7 +550,9 @@ class Experiments:
                     with self.lock:
                         if generation!=self.generation or not self.active():return
                         live=self.run;live['goals_reached']+=1;live['route_index']+=1
-                        self.event('goal_reached',index=live['route_index']-1,goal=config['route'][live['route_index']-1])
+                        self.event('goal_reached',index=live['route_index']-1,goal=config['route'][live['route_index']-1],
+                                   input_index=config['input_goal_indices'][live['route_index']-1],
+                                   priority=config['goal_priorities'][live['route_index']-1])
                         live['route_started']=False;live['coverage_final']=False
                         live['coverage_rejected']=set();live['exploration_active']=False
                         if live['route_index']>=len(config['route']):
@@ -693,7 +718,8 @@ class Experiments:
             if r['route_started'] and r['navigation'].get('status')=='failed': raise ValueError('Survey Nav2 route failed')
             if r['route_started'] and r['navigation'].get('status')=='succeeded':
                 with self.lock:
-                    self.event('goal_reached',index=index,goal=config['route'][index])
+                    self.event('goal_reached',index=index,goal=config['route'][index],
+                               input_index=config['input_goal_indices'][index],priority=config['goal_priorities'][index])
                     self.run['goals_reached']+=1;self.run['route_index']+=1; self.run['route_started']=False
                 index+=1
             if index>=len(config['route']):

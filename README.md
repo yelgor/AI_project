@@ -173,4 +173,5 @@ Stop конструктора завершує Gazebo й активний зап
 проїзд Gazebo/Nav2 і підключення навченої політики ще не перевірені. Команди,
 записи, результати та обмеження — у [COVERAGE_MISSION](docs/COVERAGE_MISSION.md).
 [Навчання, порівняння й запис проїзду в 3D Gazebo/Sionna](docs/GAZEBO_TRAINING.md).
+[Складні 3D-місії: бюджет зв'язку, дослідження і ретранслятор](docs/ADVANCED_3D_MISSIONS.md).
 [Окреме ґраткове попереднє дослідження](docs/COVERAGE_STUDY_RESULTS.md).
