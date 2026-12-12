@@ -1,0 +1,9 @@
+field,method,status,success,time_s,path_length_m,outage_s,longest_outage_s,returns,replans,additional_measurements,measurements,exploration_cost_m,excess_path_m,reward
+district-a,geometric,success,True,34.0,17.0,0.0,0.0,0,17,0,18,0.0,0.0,50.0
+district-a,reactive,success,True,34.0,17.0,0.0,0.0,0,17,0,18,0.0,0.0,50.0
+district-a,gpr_cost,success,True,34.0,17.0,0.0,0.0,0,17,0,18,0.0,0.0,50.0
+district-a,learned,success,True,34.0,17.0,0.0,0.0,0,17,0,18,0.0,0.0,50.0
+district-b,geometric,success,True,34.0,17.0,0.0,0.0,0,17,0,18,0.0,0.0,50.0
+district-b,reactive,success,True,34.0,17.0,0.0,0.0,0,17,0,18,0.0,0.0,50.0
+district-b,gpr_cost,success,True,38.0,19.0,0.0,0.0,0,19,0,20,0.0,2.0,48.0
+district-b,learned,success,True,34.0,17.0,0.0,0.0,0,17,0,18,0.0,0.0,50.0

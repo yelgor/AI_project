@@ -26,7 +26,7 @@ except ImportError:
     from scenario import finite, antenna_pose, quat_from_ypr
     from provenance import implementation_hash, ROOT
 
-TERMINAL=('RECOVERED_WAIT','FAILED','CANCELLED','INTERRUPTED')
+TERMINAL=('RECOVERED_WAIT','MISSION_COMPLETE','FAILED','CANCELLED','INTERRUPTED')
 
 
 def configuration(data):
@@ -55,6 +55,9 @@ def configuration(data):
     result['label']=str(data.get('label','pilot'))[:100]
     result['pair_id']=str(data.get('pair_id',''))[:100]
     result['history_from']=str(data.get('history_from',''))
+    result['continue_mission']=bool(data.get('continue_mission',False))
+    if result['continue_mission'] and (not result['route'] or result['history_from']):
+        raise ValueError('continue_mission requires an initial route and no seeded history')
     result['save_cir']=bool(data.get('save_cir',True))
     result['loss_policy']=data.get('loss_policy','anchor')
     if result['loss_policy'] not in ('anchor','responsive'):raise ValueError('Invalid loss_policy')
@@ -62,6 +65,8 @@ def configuration(data):
     goal=data.get('shadow_goal')
     if goal is not None and len(goal)!=2:raise ValueError('shadow_goal must be [x,y]')
     result['shadow_goal']=[finite(v,'shadow_goal',-100,100) for v in goal] if goal is not None else None
+    if result['continue_mission'] and (result['shadow_goal'] is not None or result['require_shadow_loss']):
+        raise ValueError('continue_mission cannot use a shadow-loss benchmark anchor')
     result['shadow_radius_m']=finite(data.get('shadow_radius_m',.25),'shadow_radius_m',.1,1)
     result['split']=data.get('split','pilot')
     if result['split'] not in ('pilot','train','validation','test'): raise ValueError('Invalid split')
@@ -182,9 +187,10 @@ class Experiments:
             self.run={'manifest':meta,'config':config,'scene':copy.deepcopy(state['scenario']),
                 'path':path,'mode':'TELEOP','pose':pose,'time':now,'start_time':now,'sequence':0,'offsets':[],
                 'observations':[],'consumed':0,'model_version':0,'map':None,'target':None,
-                'bad_since':None,'good_since':None,'degraded_at':None,'recovered_at':None,
+                'bad_since':None,'good_since':None,'degraded_at':None,'recovered_at':None,'last_recovery_time_s':None,
                 'last_arrival':now,'last_pose_event':-math.inf,'length':0.,'recovery_length':0.,
-                'route_index':0,'route_started':False,'rejected':set(),'replans':0,
+                'route_index':0,'route_started':False,'rejected':set(),'replans':0,'return_count':0,
+                'signal_bad':None,'signal_accounted_at':now,'outage_s':0.,'outage_current_s':0.,'outage_longest_s':0.,
                 'initial_history_count':len(history),'initial_decision_pending':bool(history),'loss_line_of_sight':None,
                 'navigation':copy.deepcopy(state.get('navigation',{})),'wall_started':time.monotonic(),
                 'last_wall_pose':time.monotonic()}
@@ -205,6 +211,8 @@ class Experiments:
                     self.event('observation',measurement=row); self.run['observations'].append(self.compact(row))
                 self.run['degraded_at']=now
                 self.run['loss_line_of_sight']=history[-1].get('line_of_sight')
+                raw=history[-1].get('rssi_dbm')
+                self.run['signal_bad']=raw is None or raw<config['q_safe_dbm']
                 self.transition('LINK_DEGRADED','Paired replay: identical pre-degradation observation history')
             elif not config['route']:self.session.runtime('/nav/cancel',{})
             return copy.deepcopy(meta)
@@ -236,6 +244,9 @@ class Experiments:
             if r['config']['loss_policy']=='responsive' and r['observations'] and measurement['sim_time_s']<=r['observations'][-1]['sim_time_s']:
                 return  # Duplicates/out-of-order packets cannot confirm a loss or a recovery.
             r['time']=max(r['time'],measurement['sim_time_s'])
+            self.account_signal_time(r,r['time'])
+            r['signal_bad']=raw is None or raw<r['config']['q_safe_dbm']
+            if not r['signal_bad']:r['outage_current_s']=0.
             row={**copy.deepcopy(measurement),'available_at_sim_time_s':r['time'],
                  'observation_index':len(r['observations'])}
             window=r['config']['monitor_window_s']
@@ -255,15 +266,28 @@ class Experiments:
         return {key:row[key] for key in ('position_m','rssi_dbm','robot_pose','sim_time_s',
                 'available_at_sim_time_s','observation_index','line_of_sight','monitor_rssi_dbm') if key in row}
 
+    @staticmethod
+    def account_signal_time(run, now):
+        # Last observation is held until the next arrival; no extrapolation is
+        # made before the first observation. Stale-data watchdogs remain active.
+        dt=max(0.,now-run['signal_accounted_at'])
+        if run['signal_bad'] is True:
+            run['outage_s']+=dt;run['outage_current_s']+=dt
+            run['outage_longest_s']=max(run['outage_longest_s'],run['outage_current_s'])
+        run['signal_accounted_at']=max(now,run['signal_accounted_at'])
+
     def finish(self, status='CANCELLED', reason='Stopped by operator'):
         with self.lock:
             if not self.active(): return self.state()
             r=self.run; r['mode']=status
+            self.account_signal_time(r,r['time'])
             r['manifest'].update(status=status,reason=reason,finished_at=datetime.now(timezone.utc).isoformat())
-            r['manifest']['metrics']={'success':status=='RECOVERED_WAIT','duration_sim_s':r['time']-r['start_time'],
-                'recovery_time_s':r['time']-r['degraded_at'] if r['degraded_at'] is not None else None,
+            r['manifest']['metrics']={'success':status in ('RECOVERED_WAIT','MISSION_COMPLETE'),'duration_sim_s':r['time']-r['start_time'],
+                'recovery_time_s':(r['last_recovery_time_s'] if r['config']['continue_mission'] else
+                                   r['time']-r['degraded_at'] if r['degraded_at'] is not None else None),
                 'path_length_m':r['length'],'recovery_path_length_m':r['recovery_length'],
-                'observation_count':len(r['observations']),'replans':r['replans'],
+                'observation_count':len(r['observations']),'replans':r['replans'],'return_count':r['return_count'],
+                'outage_s':r['outage_s'],'longest_outage_s':r['outage_longest_s'],
                 'operator_interventions':int(status=='CANCELLED' and reason!='Survey complete without link degradation'),
                 'loss_line_of_sight':r['loss_line_of_sight'],
                 'wall_duration_s':time.monotonic()-r['wall_started']}
@@ -323,7 +347,21 @@ class Experiments:
                     signal=row.get('monitor_rssi_dbm',raw);good=raw is not None and signal is not None and min(raw,signal)>=c['q_safe_dbm']
                     r['good_since']=(t if r['good_since'] is None else r['good_since']) if good else None
                     if r['good_since'] is not None and t-r['good_since']>=c['stable_s']:
-                        self.session.runtime('/nav/hold',{});self.finish('RECOVERED_WAIT','RSSI proxy stable above q_safe');return
+                        self.link_restored();return
+
+    def link_restored(self):
+        """Preserve the original waypoint when opting into a complete mission."""
+        r=self.run
+        self.session.runtime('/nav/hold',{})
+        r['recovered_at']=r['time']
+        if r['degraded_at'] is not None:r['last_recovery_time_s']=r['time']-r['degraded_at']
+        if not r['config']['continue_mission']:
+            self.finish('RECOVERED_WAIT','RSSI proxy stable above q_safe')
+            return
+        self.session.runtime('/nav/cancel',{})
+        r.update(route_started=False,good_since=None,bad_since=None,bad_count=0,
+                 target=None,rejected=set(),initial_decision_pending=False)
+        self.transition('SURVEY','RSSI restored; replan the original mission waypoint')
 
     def brake_ready(self,r):
         pose=r['pose'];velocity=pose.get('linear_velocity');angular=pose.get('angular_velocity')
@@ -458,8 +496,7 @@ class Experiments:
                         good=signal is not None and signal>=config['q_safe_dbm']
                         live['good_since']=(t if live['good_since'] is None else live['good_since']) if good else None
                         if live['good_since'] is not None and t-live['good_since']>=config['stable_s']:
-                            self.session.runtime('/nav/hold',{})
-                            self.finish('RECOVERED_WAIT','RSSI proxy stable above q_safe'); return
+                            self.link_restored(); return
             snapshot=self.snapshot()
             if snapshot is None: return
             generation,r=snapshot
@@ -479,6 +516,7 @@ class Experiments:
             else:self.session.runtime('/nav/hold',{})
             with self.lock:
                 if generation!=self.generation: return
+                self.run['return_count']+=1
                 self.transition('RECOVERY','Select reachable recovery target')
             self.choose(generation,self.snapshot()[1]); return
         if r['mode']=='RECOVERY':
@@ -504,8 +542,12 @@ class Experiments:
                         elif now-self.run['shadow_arrived_at']>8:
                             raise ValueError('Shadow anchor reached but measured signal did not confirm link loss')
                     return
-                # No loss in this control run; finish as a non-recovery control, not a recovery success.
-                self.session.runtime('/nav/hold',{});self.finish('CANCELLED','Survey complete without link degradation'); return
+                self.session.runtime('/nav/hold',{})
+                if config['continue_mission']:
+                    self.finish('MISSION_COMPLETE','Original mission goal reached')
+                else:
+                    self.finish('CANCELLED','Survey complete without link degradation')
+                return
             if not r['route_started'] or index!=r['route_index']:
                 point=config['route'][index]
                 path=self.session.runtime('/nav/plan',{'position':point})

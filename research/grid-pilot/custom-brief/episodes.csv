@@ -1,0 +1,5 @@
+field,method,status,success,time_s,path_length_m,outage_s,longest_outage_s,returns,replans,additional_measurements,measurements,exploration_cost_m,excess_path_m,reward
+shadow-a,geometric,success,True,14.0,7.0,2.0,2.0,0,7,0,8,0.0,0.0,48.0
+shadow-a,reactive,timeout,False,90.0,45.0,40.0,2.0,20,45,0,46,0.0,38.0,-101.95
+shadow-a,gpr_cost,success,True,14.0,7.0,0.0,0.0,0,7,0,8,0.0,0.0,50.0
+shadow-a,learned,success,True,14.0,7.0,2.0,2.0,0,7,0,8,0.0,0.0,48.0

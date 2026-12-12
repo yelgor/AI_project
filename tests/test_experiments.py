@@ -116,6 +116,8 @@ class ExperimentTests(unittest.TestCase):
         self.assertEqual(late['sim_time_s'],3)
         self.assertNotIn(late,[e for e in replay['timeline'] if e['sim_time_s']<=2.5])
         self.assertEqual(replay['manifest']['metrics']['observation_count'],5)
+        self.assertEqual(replay['manifest']['metrics']['outage_s'],2.)
+        self.assertEqual(replay['manifest']['metrics']['longest_outage_s'],2.)
         for e in replay['timeline']:
             if e['kind']=='map':
                 self.assertLessEqual(e['observation_count'],sum(o['kind']=='observation' and o['sequence']<e['sequence'] for o in replay['timeline']))
@@ -131,6 +133,46 @@ class ExperimentTests(unittest.TestCase):
         recovered=Experiments(self.session,start_worker=False)
         self.assertEqual(recovered.manifests()[0]['status'],'INTERRUPTED')
         recovered.close()
+
+    def test_mission_continues_after_link_restoration_and_reaches_original_goal(self):
+        meta=self.exp.start({'method':'B1','route':[[4,0]],'continue_mission':True,
+                             'degraded_s':1,'stable_s':1})
+        self.observation(0,0,-35)
+        self.observation(1,1,-43)
+        self.observation(2,2,-44)
+        self.assertEqual(self.exp.state()['mode'],'RECOVERY')
+        self.observation(3,1,-35)
+        self.observation(4,0,-35)
+        self.assertEqual(self.exp.state()['mode'],'SURVEY')
+        self.assertEqual(self.exp.run['route_index'],0)
+        self.assertEqual(self.exp.run['return_count'],1)
+        self.observation(5,0,-35)
+        goals=[data['position'] for route,data in self.session.calls if route=='/nav/goal']
+        self.assertEqual(goals[-1],[4.,0.])
+        pose={'position':[4,0,.13],'quaternion_xyzw':[0,0,0,1],'sim_time_s':6}
+        self.session.current=pose;self.exp.pose(pose,{'ready':True,'status':'succeeded'})
+        self.exp.observe({'source':'husky','scene_revision':'test','sim_time_s':6,
+            'position_m':[4,0,.83],'rssi_dbm':-35,'robot_pose':pose})
+        self.exp.step()
+        self.assertEqual(self.exp.state()['status'],'MISSION_COMPLETE')
+        self.assertTrue(self.exp.replay(meta['experiment_id'])['manifest']['metrics']['success'])
+
+    def test_mission_mode_rejects_seed_or_missing_goal(self):
+        for data in ({'continue_mission':True},
+                     {'continue_mission':True,'route':[[1,2]],'history_from':'old'},
+                     {'continue_mission':True,'route':[[1,2]],'shadow_goal':[1,2]}):
+            with self.assertRaises(ValueError):configuration(data)
+
+    def test_mission_goal_without_loss_is_success(self):
+        self.exp.start({'method':'B1','route':[[1,0]],'continue_mission':True})
+        self.observation(0,0,-35)
+        pose={'position':[1,0,.13],'quaternion_xyzw':[0,0,0,1],'sim_time_s':1}
+        self.session.current=pose;self.exp.pose(pose,{'ready':True,'status':'succeeded'})
+        self.exp.observe({'source':'husky','scene_revision':'test','sim_time_s':1,
+            'position_m':[1,0,.83],'rssi_dbm':-35,'robot_pose':pose})
+        self.exp.step()
+        self.assertEqual(self.exp.state()['status'],'MISSION_COMPLETE')
+        self.assertEqual(self.exp.state()['metrics']['return_count'],0)
 
     def test_configuration_rejects_invalid_and_large_grid(self):
         for data in ({'bounds':[1,1,0,0]},{'beta':float('nan')},{'bounds':[-100,-100,100,100],'grid_step_m':.3}):
@@ -210,6 +252,18 @@ class ExperimentTests(unittest.TestCase):
         self.responsive_sample(1,-35)
         self.assertEqual(self.exp.state()['mode'],'TELEOP')
         self.assertFalse(any(route=='/nav/goal' for route,_ in self.session.calls))
+
+    def test_responsive_mission_resumes_original_goal_after_confirmed_recovery(self):
+        self.responsive(route=[[4,0]],continue_mission=True)
+        self.responsive_sample(0,-35);self.responsive_sample(.25,-49)
+        self.responsive_sample(.5,-50);self.responsive_sample(.75,-51)
+        self.responsive_sample(1,-51);self.responsive_sample(1.25,-51)
+        self.assertEqual(self.exp.state()['mode'],'RECOVERY')
+        self.responsive_sample(1.5,-35);self.responsive_sample(1.75,-35);self.responsive_sample(2,-35)
+        self.assertEqual(self.exp.state()['mode'],'SURVEY')
+        self.assertEqual(self.exp.run['return_count'],1)
+        goals=[data['position'] for route,data in self.session.calls if route=='/nav/goal']
+        self.assertEqual(goals[-1],[4.,0.])
 
     def test_borderline_link_cannot_wait_in_suspect_state_until_global_timeout(self):
         self.responsive();self.responsive_sample(0,-35);self.responsive_sample(.25,-49)

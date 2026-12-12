@@ -112,7 +112,7 @@ class Campaigns:
                 atomic_json(directory/'sources.json',chosen)
             self.current={'campaign_id':identity,'status':'starting','total':len(tasks),'completed':len(completed),
                 'successes':sum(bool(r.get('metrics',{}).get('success')) for r in results),
-                'failures':sum(r['status'] not in ('RECOVERED_WAIT',) for r in results),
+                'failures':sum(not bool(r.get('metrics',{}).get('success')) for r in results),
                 'workers':workers,'config':copy.deepcopy(config),'active_workers':{},'recent':results[-12:],
                 'started_at':datetime.now(timezone.utc).isoformat(),'wall_started':time.time(),'error':None,
                 'mode':'physical Gazebo episodes; mounted receiver; measured RSSI'}
@@ -217,7 +217,7 @@ class Campaigns:
                             with (directory/'attempts.jsonl').open('a') as file:file.write(json.dumps(result)+'\n')
                             self.current['completed']=len(results)
                             self.current['successes']+=int(bool(result.get('metrics',{}).get('success')))
-                            self.current['failures']+=int(result['status']!='RECOVERED_WAIT')
+                            self.current['failures']+=int(not bool(result.get('metrics',{}).get('success')))
                             self.current['recent']=copy.deepcopy(results[-12:])
                             self.current['active_workers'].pop(str(index),None)
                             atomic_json(directory/'manifest.json',self.current)

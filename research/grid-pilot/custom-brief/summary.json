@@ -1,0 +1,108 @@
+{
+  "split": "custom",
+  "configuration": {
+    "start": [
+      -7.0,
+      4.0
+    ],
+    "goal": [
+      -1.0,
+      5.0
+    ],
+    "height_m": 0.83228,
+    "clearance_m": 0.5,
+    "q_dbm": -47.0,
+    "step_s": 2.0,
+    "max_steps": 45,
+    "gpr_noise_db": 8.0,
+    "beta": 0.5,
+    "radio_cost": 0.7,
+    "reward_goal": 50.0,
+    "reward_fail": -20.0,
+    "reward_progress": 1.0,
+    "reward_step": -1.0,
+    "reward_no_link": -2.0,
+    "reward_revisit": -0.05,
+    "history_cap": 30
+  },
+  "model_sha256": "125610fa3babcabac9700173691907ecd3443c7ad29e9ff86de8f0a207c3fbfe",
+  "reference_sha256": {
+    "shadow-a": "6e04dd32f2601f093cf034670ea2e97655cbf86dae0e55a0b42d5f3cfcbdcc1d"
+  },
+  "episodes": [
+    {
+      "field": "shadow-a",
+      "method": "geometric",
+      "status": "success",
+      "success": true,
+      "time_s": 14.0,
+      "path_length_m": 7.0,
+      "outage_s": 2.0,
+      "longest_outage_s": 2.0,
+      "returns": 0,
+      "replans": 7,
+      "additional_measurements": 0,
+      "measurements": 8,
+      "exploration_cost_m": 0.0,
+      "excess_path_m": 0.0,
+      "reward": 48.0
+    },
+    {
+      "field": "shadow-a",
+      "method": "reactive",
+      "status": "timeout",
+      "success": false,
+      "time_s": 90.0,
+      "path_length_m": 45.0,
+      "outage_s": 40.0,
+      "longest_outage_s": 2.0,
+      "returns": 20,
+      "replans": 45,
+      "additional_measurements": 0,
+      "measurements": 46,
+      "exploration_cost_m": 0.0,
+      "excess_path_m": 38.0,
+      "reward": -101.95
+    },
+    {
+      "field": "shadow-a",
+      "method": "gpr_cost",
+      "status": "success",
+      "success": true,
+      "time_s": 14.0,
+      "path_length_m": 7.0,
+      "outage_s": 0.0,
+      "longest_outage_s": 0.0,
+      "returns": 0,
+      "replans": 7,
+      "additional_measurements": 0,
+      "measurements": 8,
+      "exploration_cost_m": 0.0,
+      "excess_path_m": 0.0,
+      "reward": 50.0
+    },
+    {
+      "field": "shadow-a",
+      "method": "learned",
+      "status": "success",
+      "success": true,
+      "time_s": 14.0,
+      "path_length_m": 7.0,
+      "outage_s": 2.0,
+      "longest_outage_s": 2.0,
+      "returns": 0,
+      "replans": 7,
+      "additional_measurements": 0,
+      "measurements": 8,
+      "exploration_cost_m": 0.0,
+      "excess_path_m": 0.0,
+      "reward": 48.0
+    }
+  ],
+  "limitations": [
+    "Sionna archived grid lookup, not live Sionna",
+    "grid motion, not Nav2 or Gazebo",
+    "transmitter variants share a geometry",
+    "one deterministic start and goal per field"
+  ]
+}
