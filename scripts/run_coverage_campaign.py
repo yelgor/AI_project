@@ -68,7 +68,7 @@ def main():
         for policy in args.policies:
             trial=make_trial(scene,args.field,case,policy,str(model_path.relative_to(ROOT)),args.timeout,split)
             try:
-                result=run_trial(api,trial,'B1',0,repeat,args.output,reuse=False)
+                result=run_trial(api,trial,'B1',0,repeat,args.output,reuse=False,ready_timeout=120)
             except Exception as error:
                 result={'status':'SETUP_FAILED','reason':str(error),'metrics':{},'config':trial['config']}
             result.update(evaluation_policy=policy,repeat=repeat,field=args.field,case=args.case)

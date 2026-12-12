@@ -1,16 +1,19 @@
 import json
+import argparse
 from pathlib import Path
 import sys
 import tempfile
+import zipfile
 import unittest
 from unittest.mock import patch
-import zipfile
 
 from app.coverage_planner import CoverageGraph, decision, load_policy
 from scripts.build_coverage_fields import scene_for
 from scripts.run_coverage_campaign import scene_only, make_trial
 from scripts import run_coverage_campaign
 from scripts.train_coverage_policy import CASES
+from scripts.train_gazebo_policy import score_record
+from scripts import train_gazebo_policy
 from app.datasets import field_hash
 
 
@@ -64,5 +67,32 @@ class CoverageStudyTests(unittest.TestCase):
             self.assertEqual(rows[0]['status'],'SETUP_FAILED')
             self.assertIn('setup failed',(output/'attempts.csv').read_text())
             self.assertEqual(len(json.loads((output/'summary.json').read_text())['attempts']),4)
+
+    def test_physical_training_reward_uses_recorded_pose_radio_and_time(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            archive=Path(tmp)/'episode.zip'
+            events=[{'kind':'pose','pose':{'position':[0,0,0]}},
+                    {'kind':'observation','measurement':{'rssi_dbm':-50}},
+                    {'kind':'pose','pose':{'position':[2,0,0]}}]
+            with zipfile.ZipFile(archive,'w') as z:
+                z.writestr('episode/timeline.jsonl',''.join(json.dumps(e)+'\n' for e in events))
+            manifest={'metrics':{'success':True,'duration_sim_s':4,'outage_s':1,'path_length_m':2}}
+            result=score_record(manifest,archive,[3,0])
+            self.assertAlmostEqual(result['reward'],48.9)
+            self.assertEqual(result['observations'],1)
+
+    def test_physical_training_stops_on_setup_failure_without_model(self):
+        root=Path(__file__).resolve().parents[1]
+        (root/'.runtime').mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=root/'.runtime') as tmp:
+            output=Path(tmp)/'train'
+            args=argparse.Namespace(base='research/coverage-study/model.json',output=output,
+                train_fields=None,validation_fields=None,case='passages',archive=Path('research/coverage-fields.zip'),
+                seed=911,initial_sigma=.35,url='http://127.0.0.1:8010',timeout=60.,population=3,generations=1,
+                recovery='continue')
+            with patch.object(train_gazebo_policy,'run_trial',side_effect=RuntimeError('setup failure')):
+                with self.assertRaisesRegex(RuntimeError,'failed attempt saved'):train_gazebo_policy.train(args)
+            self.assertFalse((output/'model.json').exists())
+            self.assertEqual(json.loads((output/'physical-attempts.jsonl').read_text())['status'],'SETUP_OR_RUN_FAILED')
 
 if __name__=='__main__':unittest.main()

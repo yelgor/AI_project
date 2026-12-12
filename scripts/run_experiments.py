@@ -30,7 +30,7 @@ class API:
         raise TimeoutError('Service readiness timeout; inspect .runtime/husky.log')
 
 
-def run_trial(api,trial,method,beta,repeat,output,reuse=True,keep_running=False,cancel=None):
+def run_trial(api,trial,method,beta,repeat,output,reuse=True,keep_running=False,cancel=None,ready_timeout=40):
     setup_started=time.monotonic()
     state=api.call('/api/state')
     if state['experiment'] and state['experiment']['status']=='running': raise RuntimeError('Another experiment is active')
@@ -46,7 +46,7 @@ def run_trial(api,trial,method,beta,repeat,output,reuse=True,keep_running=False,
         prepared=api.call('/api/session/prepare',{'scene':scene,'reuse':reuse if not preparation_attempt else False})
         try:
             state=api.wait(lambda s:s['robot_status']=='running' and s['navigation'].get('ready') and s['measurement'] is not None,
-                           timeout=40,cancel=cancel)
+                           timeout=ready_timeout,cancel=cancel)
             break
         except TimeoutError:
             snapshot=api.call('/api/state')
