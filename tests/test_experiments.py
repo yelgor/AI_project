@@ -12,6 +12,7 @@ from app.navigation import free, export_map
 from app.scenario import preset, normalize
 from app.radio_maps import RadioMap
 from app.experiments import Experiments, configuration, select_target
+from app.packet_link import PacketLink
 
 
 class MapTests(unittest.TestCase):
@@ -232,6 +233,53 @@ class ExperimentTests(unittest.TestCase):
         self.assertFalse(any(route=='/nav/hold' for route,_ in self.session.calls))
         self.exp.finish('CANCELLED','Test completed')
         self.assertAlmostEqual(self.exp.state()['metrics']['outage_s'],.5)
+
+    def test_budget_enforcement_stops_after_recorded_weak_interval(self):
+        self.exp.start({'route':[[3,0]],'continue_mission':True,'recovery_enabled':False,
+                        'outage_budget_s':.5,'enforce_outage_budget':True})
+        self.observation(0,0,-60)
+        with self.assertRaisesRegex(ValueError,'Communication budget exceeded'):
+            self.observation(1,0,-60)
+        self.exp.finish('FAILED','Communication budget exceeded')
+        self.assertFalse(self.exp.state()['metrics']['outage_budget_met'])
+
+    def test_coverage_policy_reaches_two_goals_in_order(self):
+        meta=self.exp.start({'route':[[2,0],[3,1]],'continue_mission':True,'recovery_enabled':False,
+            'mission_policy':'gpr_cost','bounds':[-4,-4,5,4],'q_safe_dbm':-47})
+        self.observation(0,0,-35)
+        for t in range(1,30):
+            target=self.exp.run['coverage_target']
+            pose={'position':[target[0],target[1],.13],'quaternion_xyzw':[0,0,0,1],'sim_time_s':t}
+            self.session.current=pose;self.exp.pose(pose,{'ready':True,'status':'succeeded'})
+            self.exp.observe({'source':'husky','scene_revision':'test','sim_time_s':t,
+                'position_m':[target[0],target[1],.83],'rssi_dbm':-35,'robot_pose':pose})
+            self.exp.step()
+            if not self.exp.active():break
+        replay=self.exp.replay(meta['experiment_id'])
+        self.assertEqual(replay['manifest']['status'],'MISSION_COMPLETE')
+        self.assertEqual(replay['manifest']['metrics']['goals_reached'],2)
+        self.assertEqual([e['index'] for e in replay['timeline'] if e['kind']=='goal_reached'],[0,1])
+
+    def test_packet_queue_is_seeded_and_recovers_after_blackout(self):
+        def run(seed):
+            model=PacketLink(0,-47,seed=seed,rate_hz=4,queue_limit=100,retries=3)
+            model.update(0,None);model.update(2,-20);model.update(4,-20)
+            return model.metrics()
+        a=run(7);self.assertEqual(a,run(7))
+        self.assertGreater(a['delivered'],0);self.assertGreater(a['queued'],0)
+        self.assertEqual(a['generated'],a['delivered']+a['dropped']+a['queued'])
+
+    def test_moving_transmitter_schedule_and_history_reset(self):
+        self.exp.start({'route':[[3,0]],'continue_mission':True,'recovery_enabled':False,
+            'tx_changes':[{'at_s':5,'position':[5,5,1]}]})
+        self.assertEqual(self.exp.radio_options(4)['tx'],self.session.scene['tx']['position'])
+        self.assertEqual(self.exp.radio_options(5)['tx'],[5.,5.,1.])
+        observations=[{'tx_position_m':[1,1,1]},{'tx_position_m':[5,5,1]},
+                      {'tx_position_m':[1,1,1]}]
+        self.assertEqual(self.exp.current_radio_history(observations),observations[-1:])
+        with self.assertRaises(ValueError):
+            configuration({'tx_changes':[{'at_s':2,'position':[1,1,1]},
+                                          {'at_s':1,'position':[2,2,1]}]})
 
     def test_configuration_rejects_invalid_and_large_grid(self):
         for data in ({'bounds':[1,1,0,0]},{'beta':float('nan')},{'bounds':[-100,-100,100,100],'grid_step_m':.3}):

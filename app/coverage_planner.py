@@ -63,7 +63,7 @@ class CoverageGraph:
         return min(range(len(self.coords)),key=lambda i:math.dist(self.coords[i],point[:2]))
 
 
-def decision(graph, method, observations, position, now, remaining_s, visited, rejected, weights):
+def decision(graph, method, observations, position, now, remaining_s, visited, rejected, weights, explore=False):
     if not observations:raise ValueError('Coverage policy needs a fresh radio measurement')
     cur=graph.nearest(position)
     if math.dist(graph.coords[cur],position[:2])>.9 or not math.isfinite(graph.dist[cur]):
@@ -92,6 +92,16 @@ def decision(graph, method, observations, position, now, remaining_s, visited, r
     try:node,reason=choose(graph,method,state,weights)
     finally:graph.neighbors[cur]=original
     if node is None:raise ValueError('No reachable coverage waypoint candidate')
+    probing=False
+    if explore:
+        # A local information-seeking detour: only unknown neighbors, no more
+        # than one metre farther from the goal in graph distance. The model sees
+        # acquired measurements, never the held-out RF reference.
+        alternatives=[j for j in options if j not in measured and j!=node and
+                      math.isfinite(graph.dist[j]) and graph.dist[j]<=graph.dist[cur]+graph.step]
+        if alternatives:
+            node=max(alternatives,key=lambda j:(std[j]-.5*max(0.,graph.dist[j]-graph.dist[cur]),-j))
+            reason='uncertainty_probe';probing=True
     return {'final':False,'position':list(graph.coords[node]),'node':node,'reason':reason,
             'mean_dbm':float(mean[node]),'std_db':float(std[node]),
-            'observation_count':len(observations)}
+            'exploration':probing,'observation_count':len(observations)}

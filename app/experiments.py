@@ -17,14 +17,16 @@ try:
     from .datasets import atomic_json, field_hash
     from .navigation import free
     from .radio_maps import RadioMap, METHODS
-    from .scenario import finite, antenna_pose, quat_from_ypr
+    from .scenario import finite, vector, validate_position, antenna_pose, quat_from_ypr
     from .provenance import implementation_hash, ROOT
+    from .packet_link import PacketLink
 except ImportError:
     from datasets import atomic_json, field_hash
     from navigation import free
     from radio_maps import RadioMap, METHODS
-    from scenario import finite, antenna_pose, quat_from_ypr
+    from scenario import finite, vector, validate_position, antenna_pose, quat_from_ypr
     from provenance import implementation_hash, ROOT
+    from packet_link import PacketLink
 
 TERMINAL=('RECOVERED_WAIT','MISSION_COMPLETE','FAILED','CANCELLED','INTERRUPTED')
 
@@ -63,8 +65,22 @@ def configuration(data):
     if result['mission_policy'] not in ('direct','gpr_cost','learned'):
         raise ValueError('Invalid mission_policy')
     result['policy_model']=str(data.get('policy_model','research/coverage-study/model.json'))
-    if result['mission_policy']!='direct' and (not result['continue_mission'] or len(result['route'])!=1):
-        raise ValueError('Coverage policy requires continue_mission and exactly one goal')
+    if result['mission_policy']!='direct' and not result['continue_mission']:
+        raise ValueError('Coverage policy requires continue_mission and at least one goal')
+    for key in ('outage_budget_s','continuous_outage_budget_s'):
+        result[key]=None if data.get(key) is None else finite(data[key],key,0,1800)
+    result['enforce_outage_budget']=bool(data.get('enforce_outage_budget',False))
+    result['uncertainty_beta']=finite(data.get('uncertainty_beta',.5),'uncertainty_beta',0,5)
+    result['exploration_every']=int(finite(data.get('exploration_every',0),'exploration_every',0,100))
+    result['packet_model']=bool(data.get('packet_model',False))
+    result['packet_seed']=int(finite(data.get('packet_seed',911),'packet_seed',0,2**31-1))
+    result['relay_position']=None if data.get('relay_position') is None else vector(data['relay_position'],'relay_position')
+    changes=data.get('tx_changes',[])
+    if not isinstance(changes,list) or len(changes)>30:raise ValueError('tx_changes must contain at most 30 changes')
+    result['tx_changes']=[{'at_s':finite(c['at_s'],'tx_changes.at_s',0,1800),
+                           'position':vector(c['position'],'tx_changes.position')} for c in changes]
+    if any(b['at_s']<=a['at_s'] for a,b in zip(result['tx_changes'],result['tx_changes'][1:])):
+        raise ValueError('tx_changes must be strictly ordered by time')
     if not result['recovery_enabled'] and not result['continue_mission']:
         raise ValueError('Disabling recovery requires a complete mission')
     result['save_cir']=bool(data.get('save_cir',True))
@@ -141,6 +157,8 @@ class Experiments:
             if abs(config['q_safe_dbm']-coverage_model['configuration']['q_dbm'])>1e-6:
                 raise ValueError('Mission threshold must match the policy training threshold')
         state=self.session.state()
+        for point in ([config['relay_position']] if config['relay_position'] else [])+[c['position'] for c in config['tx_changes']]:
+            validate_position(state['scenario'],point)
         if state['robot_status']!='running' or state['scenario']['rx']['mode']!='husky':
             raise ValueError('Run Husky with mounted Rx and wait for a current world pose')
         if state['recording'] or (state['job'] and state['job']['status']=='running'):
@@ -210,6 +228,9 @@ class Experiments:
                 'route_index':0,'route_started':False,'rejected':set(),'replans':0,'return_count':0,'mission_plan_count':0,
                 'coverage_model':coverage_model,'coverage_visited':[pose['position'][:2]] if coverage_model else [],
                 'coverage_rejected':set(),'coverage_target':None,'coverage_final':False,
+                'exploration_active':False,'exploration_cost_m':0.,'additional_measurements':0,
+                'exploration_sampled':False,'goals_reached':0,
+                'packet_link':PacketLink(now,config['q_safe_dbm'],config['packet_seed']) if config['packet_model'] else None,
                 'signal_bad':None,'signal_accounted_at':now,'outage_s':0.,'outage_current_s':0.,'outage_longest_s':0.,
                 'initial_history_count':len(history),'initial_decision_pending':bool(history),'loss_line_of_sight':None,
                 'navigation':copy.deepcopy(state.get('navigation',{})),'wall_started':time.monotonic(),
@@ -247,6 +268,7 @@ class Experiments:
             distance=math.dist(r['pose']['position'],pose['position'])
             r['length']+=distance
             if r['mode']=='RECOVERY': r['recovery_length']+=distance
+            if r['exploration_active']:r['exploration_cost_m']+=distance
             r['pose']=copy.deepcopy(pose); r['time']=now; r['last_wall_pose']=time.monotonic()
             r['navigation']=copy.deepcopy(navigation)
             if now-r['last_pose_event']>=.2:
@@ -269,6 +291,9 @@ class Experiments:
             if not r['signal_bad']:r['outage_current_s']=0.
             row={**copy.deepcopy(measurement),'available_at_sim_time_s':r['time'],
                  'observation_index':len(r['observations'])}
+            if row.get('tx_position_m') and (not r['observations'] or
+                    r['observations'][-1].get('tx_position_m')!=row['tx_position_m']):
+                self.event('transmitter_position',position=row['tx_position_m'])
             window=r['config']['monitor_window_s']
             # Seed history becomes *available* all at once in a paired run, but
             # those samples were measured at different physical times. Smoothing
@@ -280,11 +305,34 @@ class Experiments:
             row['monitor_rssi_dbm']=10*math.log10(power) if power>0 else None
             r['observations'].append(self.compact(row)); r['last_arrival']=r['time']
             self.event('observation',measurement=row)
+            if r['exploration_active'] and not r['exploration_sampled'] and r['coverage_target'] and math.dist(
+                    row['position_m'][:2],r['coverage_target'])<.35:
+                r['exploration_sampled']=True;r['additional_measurements']+=1
+                self.event('exploration_measurement',position=row['position_m'],observation_index=row['observation_index'])
+            if r['packet_link']:
+                self.event('packet_model',metrics=r['packet_link'].update(r['time'],raw))
 
     @staticmethod
     def compact(row):
         return {key:row[key] for key in ('position_m','rssi_dbm','robot_pose','sim_time_s',
-                'available_at_sim_time_s','observation_index','line_of_sight','monitor_rssi_dbm') if key in row}
+                'available_at_sim_time_s','observation_index','line_of_sight','monitor_rssi_dbm','tx_position_m') if key in row}
+
+    def radio_options(self,sim_time):
+        with self.lock:
+            if not self.active():return None
+            r=self.run;position=r['scene']['tx']['position']
+            for change in r['config']['tx_changes']:
+                if sim_time-r['start_time']<change['at_s']:break
+                position=change['position']
+            return {'tx':copy.deepcopy(position),'relay':copy.deepcopy(r['config']['relay_position'])}
+
+    @staticmethod
+    def current_radio_history(observations):
+        if not observations:return []
+        tx=observations[-1].get('tx_position_m')
+        start=len(observations)-1
+        while start>0 and observations[start-1].get('tx_position_m')==tx:start-=1
+        return observations[start:]
 
     @staticmethod
     def account_signal_time(run, now):
@@ -301,14 +349,21 @@ class Experiments:
             if not self.active(): return self.state()
             r=self.run; r['mode']=status
             self.account_signal_time(r,r['time'])
+            if r['packet_link']:
+                r['packet_link'].update(r['time'],r['packet_link'].signal)
             r['manifest'].update(status=status,reason=reason,finished_at=datetime.now(timezone.utc).isoformat())
             r['manifest']['metrics']={'success':status in ('RECOVERED_WAIT','MISSION_COMPLETE'),'duration_sim_s':r['time']-r['start_time'],
                 'recovery_time_s':(r['last_recovery_time_s'] if r['config']['continue_mission'] else
                                    r['time']-r['degraded_at'] if r['degraded_at'] is not None else None),
                 'path_length_m':r['length'],'recovery_path_length_m':r['recovery_length'],
                 'observation_count':len(r['observations']),'replans':r['replans'],'return_count':r['return_count'],
-                'additional_measurements':0,'exploration_cost_m':0.,
+                'additional_measurements':r['additional_measurements'],'exploration_cost_m':r['exploration_cost_m'],
                 'outage_s':r['outage_s'],'longest_outage_s':r['outage_longest_s'],
+                'goals_reached':r['goals_reached'],'goals_total':len(r['config']['route']),
+                'outage_budget_met':all(limit is None or actual<=limit for limit,actual in (
+                    (r['config']['outage_budget_s'],r['outage_s']),
+                    (r['config']['continuous_outage_budget_s'],r['outage_longest_s']))) if r['config']['continue_mission'] else None,
+                'packet_model':r['packet_link'].metrics() if r['packet_link'] else None,
                 'operator_interventions':int(status=='CANCELLED' and reason!='Survey complete without link degradation'),
                 'loss_line_of_sight':r['loss_line_of_sight'],
                 'wall_duration_s':time.monotonic()-r['wall_started']}
@@ -413,8 +468,10 @@ class Experiments:
                 if not free(scene,x,y,.56): continue
                 point,_=antenna_pose(scene,{'position':[x,y,pose['position'][2]],'quaternion_xyzw':quat_from_ypr([yaw,0,0])})
                 points.append(point); bases.append([x,y,yaw])
-        model=RadioMap(config['method'],scene['tx']['position'],config['noise_db'],config['optimize_gpr'])
-        started=time.monotonic(); model.fit(r['observations']); mean,std=model.predict(points)
+        history=self.current_radio_history(r['observations'])
+        tx=history[-1].get('tx_position_m',scene['tx']['position']) if history else scene['tx']['position']
+        model=RadioMap(config['method'],tx,config['noise_db'],config['optimize_gpr'])
+        started=time.monotonic(); model.fit(history); mean,std=model.predict(points)
         cells=[{'position_m':p,'base':b,'mean_dbm':m,'std_db':s,
                 'lower_dbm':m-config['beta']*(s or 0) if m is not None else None}
                for p,b,m,s in zip(points,bases,mean,std)]
@@ -430,7 +487,7 @@ class Experiments:
     def choose(self, generation, r):
         config=r['config']; candidates=[]
         if config['method'] in ('B0','B1'):
-            for row in r['observations']:
+            for row in self.current_radio_history(r['observations']):
                 if row['rssi_dbm'] is not None and row['rssi_dbm']>=config['q_safe_dbm'] and row.get('robot_pose'):
                     p=row['robot_pose']; q=p['quaternion_xyzw']
                     yaw=math.atan2(2*(q[3]*q[2]+q[0]*q[1]),1-2*(q[1]*q[1]+q[2]*q[2]))
@@ -467,32 +524,47 @@ class Experiments:
             if status=='succeeded':
                 if r['coverage_final']:
                     self.session.runtime('/nav/hold',{})
-                    self.finish('MISSION_COMPLETE','Original mission goal reached');return
-                with self.lock:
-                    if generation!=self.generation or not self.active():return
-                    self.run['coverage_visited'].append(r['coverage_target'])
-                    self.run['coverage_rejected']=set();self.run['route_started']=False
-                r=self.snapshot()[1]
+                    with self.lock:
+                        if generation!=self.generation or not self.active():return
+                        live=self.run;live['goals_reached']+=1;live['route_index']+=1
+                        self.event('goal_reached',index=live['route_index']-1,goal=config['route'][live['route_index']-1])
+                        live['route_started']=False;live['coverage_final']=False
+                        live['coverage_rejected']=set();live['exploration_active']=False
+                        if live['route_index']>=len(config['route']):
+                            self.finish('MISSION_COMPLETE','All mission goals reached');return
+                    r=self.snapshot()[1]
+                else:
+                    with self.lock:
+                        if generation!=self.generation or not self.active():return
+                        self.run['coverage_visited'].append(r['coverage_target'])
+                        self.run['coverage_rejected']=set();self.run['route_started']=False
+                        self.run['exploration_active']=False
+                    r=self.snapshot()[1]
             elif status in ('failed','cancelled'):
                 if r['coverage_final']:raise ValueError('Final Nav2 waypoint failed')
                 with self.lock:
                     if generation!=self.generation or not self.active():return
                     self.run['coverage_rejected'].add(tuple(r['coverage_target']))
-                    self.run['route_started']=False
+                    self.run['route_started']=False;self.run['exploration_active']=False
                     self.event('waypoint_failed',position=r['coverage_target'],status=status)
                 r=self.snapshot()[1]
             else:return
         if not r['observations']:return
-        goal=config['route'][0]
+        goal=config['route'][r['route_index']]
         if not free(r['scene'],*goal[:2],.56):raise ValueError('Mission goal is inside an obstacle or clearance')
         antenna,_=antenna_pose(r['scene'],r['pose'])
-        graph=CoverageGraph(r['scene'],config['bounds'],goal,r['coverage_model'],antenna[2])
+        history=self.current_radio_history(r['observations'])
+        scene=copy.deepcopy(r['scene'])
+        if history[-1].get('tx_position_m'):scene['tx']['position']=history[-1]['tx_position_m']
+        graph=CoverageGraph(scene,config['bounds'],goal,r['coverage_model'],antenna[2])
+        graph.config['beta']=config['uncertainty_beta']
         rejected=set(r['coverage_rejected']);deadline=time.monotonic()+30
         while True:
             if time.monotonic()>deadline:raise ValueError('Coverage waypoint planning exceeded 30 seconds')
-            selected=decision(graph,config['mission_policy'],r['observations'],r['pose']['position'],r['time'],
+            selected=decision(graph,config['mission_policy'],history,r['pose']['position'],r['time'],
                 config['timeout_s']-(r['time']-r['start_time']),r['coverage_visited'],rejected,
-                r['coverage_model']['weights'])
+                r['coverage_model']['weights'],explore=bool(config['exploration_every'] and
+                    r['mission_plan_count']>0 and r['mission_plan_count']%config['exploration_every']==0))
             if selected['final']:
                 point=goal
             else:
@@ -508,6 +580,8 @@ class Experiments:
                 if generation!=self.generation or not self.active():return
                 live=self.run;live.update(route_started=True,coverage_target=list(point[:2]),
                     coverage_final=selected['final'],coverage_rejected=rejected)
+                live['exploration_active']=selected.get('exploration',False)
+                live['exploration_sampled']=False
                 live['replans']+=int(live['mission_plan_count']>0);live['mission_plan_count']+=1
                 live['target']={'base':point,**path,'coverage_decision':selected}
                 self.transition('SURVEY','Coverage-aware waypoint selected')
@@ -520,6 +594,14 @@ class Experiments:
         snapshot=self.snapshot()
         if snapshot is None: return
         generation,r=snapshot; config=r['config']; now=r['time']
+        with self.lock:
+            if generation!=self.generation or not self.active():return
+            self.account_signal_time(self.run,now)
+            r=self.snapshot()[1]
+        if config['enforce_outage_budget']:
+            for key,actual in (('outage_budget_s',r['outage_s']),('continuous_outage_budget_s',r['outage_longest_s'])):
+                if config[key] is not None and actual>config[key]:
+                    raise ValueError('Communication budget exceeded: '+key)
         if getattr(self.session,'error',None):raise ValueError('Radio solver error: '+self.session.error)
         if now-r['start_time']>config['timeout_s'] or time.monotonic()-r['wall_started']>config['timeout_s']*8:
             raise ValueError('Experiment timeout')
@@ -611,7 +693,8 @@ class Experiments:
             if r['route_started'] and r['navigation'].get('status')=='failed': raise ValueError('Survey Nav2 route failed')
             if r['route_started'] and r['navigation'].get('status')=='succeeded':
                 with self.lock:
-                    self.run['route_index']+=1; self.run['route_started']=False
+                    self.event('goal_reached',index=index,goal=config['route'][index])
+                    self.run['goals_reached']+=1;self.run['route_index']+=1; self.run['route_started']=False
                 index+=1
             if index>=len(config['route']):
                 if config['shadow_goal']:

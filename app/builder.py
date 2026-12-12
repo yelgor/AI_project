@@ -1,5 +1,6 @@
 """Scene constructor backend, upstream radio solver and experiment sessions."""
 import argparse
+import copy
 import json
 import math
 import os
@@ -53,6 +54,7 @@ class Session:
         self.mission={'status':'idle','phase':'idle'};self.mission_lock=threading.Lock();self.mission_cancel=threading.Event()
         self.preparation={}
         self.shadow_checks={}
+        self.relay_cache={}
         self.last_shadow_preflight=None
         for file in self.data.glob('*/manifest.json'):
             manifest=json.loads(file.read_text())
@@ -290,17 +292,38 @@ class Session:
             position,orientation=antenna_pose(scene,pose); source=source or 'husky'
         else:
             position=scene['rx']['position']; orientation=scene['rx']['orientation_rad']; source=source or 'static'
+        options=self.experiments.radio_options(pose['sim_time_s']) if self.experiments and pose and source=='husky' else None
+        tx=options['tx'] if options else scene['tx']['position']
+        relay=options['relay'] if options else None
         with self.lock:
             # Scene replacement queues destruction on this executor. Reject a
             # snapshot replaced before its sample was submitted.
             if model is not self.model or self.closed:raise ValueError('Scene changed before sampling')
-            future=self.executor.submit(model.sample,position,orientation,include_paths)
+            future=self.executor.submit(model.sample,position,orientation,include_paths,tx) if tx!=scene['tx']['position'] else self.executor.submit(model.sample,position,orientation,include_paths)
         result=future.result(timeout=120)
+        direct=result['rssi_dbm'];relay_result=None
+        if relay is not None and math.dist(tx,relay)>=.1 and math.dist(position,relay)>=.1:
+            key=(revision,tuple(tx),tuple(relay))
+            with self.lock:backhaul=self.relay_cache.get(key)
+            if backhaul is None:
+                backhaul=self.executor.submit(model.sample,relay,[0,0,0],False,tx).result(timeout=120)['rssi_dbm']
+                with self.lock:self.relay_cache={key:backhaul}
+            access=self.executor.submit(model.sample,position,orientation,False,relay).result(timeout=120)['rssi_dbm']
+            combined=min(backhaul,access) if backhaul is not None and access is not None else None
+            relay_result={'position_m':relay,'backhaul_rssi_dbm':backhaul,'access_rssi_dbm':access,
+                          'bottleneck_rssi_dbm':combined,'model':'ideal decode-forward bottleneck RSSI proxy'}
+            if combined is not None and (direct is None or combined>direct):
+                result['rssi_dbm']=combined
+                result['snr_db']=combined-(-174+10*math.log10(scene['radio']['bandwidth_hz'])+scene['radio']['noise_figure_db'])
+                result['paths']=[];result['cir_saved']=False;result['path_count']=0;result['path_gain_linear']=None
+        result['direct_rssi_dbm']=direct;result['relay']=relay_result
+        result['selected_link']='relay' if relay_result and result['rssi_dbm']!=direct else 'direct'
+        dynamic_scene=copy.deepcopy(scene);dynamic_scene['tx']['position']=tx
         result.update({'scene_revision':revision,'source':source,'orientation_rad':orientation,
                        'solver_wall_s':time.monotonic()-sample_started,
-                       'tx_position_m':scene['tx']['position'],'robot_pose':pose if source=='husky' else None,
+                       'tx_position_m':tx,'robot_pose':pose if source=='husky' else None,
                        'sim_time_s':pose['sim_time_s'] if pose and source=='husky' else None,
-                       'robot_epoch':epoch,'line_of_sight':line_of_sight(scene,position)})
+                       'robot_epoch':epoch,'line_of_sight':line_of_sight(dynamic_scene,position)})
         with self.lock:
             accepted=revision==self.revision and generation==self.sample_generation
             if accepted:

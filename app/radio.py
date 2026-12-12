@@ -85,7 +85,8 @@ class Radio:
                 material = ITURadioMaterial(name=f'material_{i}',itu_type=b.get('material','concrete'),
                                             thickness=b.get('thickness_m',.2))
                 self.scene.add(SceneObject(name=f'building_{i}',fname=str(path),radio_material=material))
-        self.scene.add(Transmitter(name='base',position=config['transmitter'],orientation=self.scenario['tx']['orientation_rad']))
+        self.transmitter=Transmitter(name='base',position=config['transmitter'],orientation=self.scenario['tx']['orientation_rad'])
+        self.scene.add(self.transmitter)
         self.receiver = Receiver(name='robot',position=[-10,10,1])
         self.scene.add(self.receiver)
         self.solver = PathSolver()
@@ -100,13 +101,16 @@ class Radio:
         # cache. Do not reuse those compiled dispatch tables for a new scene.
         dr.flush_kernel_cache()
 
-    def sample(self, position, orientation_rad=None, include_paths=True):
+    def sample(self, position, orientation_rad=None, include_paths=True, tx_position=None):
         mi.set_variant('llvm_ad_mono_polarized')
         dr.set_flag(dr.JitFlag.MergeFunctions, True)
         position = vector(position,'receiver')
-        if math.dist(position,self.config['transmitter']) < .1:
+        transmitter=vector(tx_position if tx_position is not None else self.config['transmitter'],'transmitter')
+        validate_position(self.scenario,transmitter)
+        if math.dist(position,transmitter) < .1:
             raise ValueError('Receiver must be at least 0.1m from transmitter')
         validate_position(self.scenario,position)
+        self.transmitter.position=transmitter
         self.receiver.position = position
         self.receiver.orientation = orientation_rad or self.scenario['rx']['orientation_rad']
         settings = self.config.get('solver',{})
