@@ -1,0 +1,482 @@
+{
+  "field": "coverage11-a",
+  "case": {
+    "id": "shadow-goal",
+    "start": [
+      5.0,
+      -5.0
+    ],
+    "goal": [
+      4.0,
+      3.0
+    ]
+  },
+  "reference_sha256": "930e93161881426215bbcdc0a632eff130569d13f4bf2b64b6aedca66ba9ef8d",
+  "model_sha256": "4e70547caba5895927e652e661a6d404210a915da16420395460389dcac81699",
+  "attempts": [
+    {
+      "format_version": 1,
+      "experiment_id": "20261212T150807Z-9e4027d5",
+      "status": "MISSION_COMPLETE",
+      "config": {
+        "method": "B1",
+        "optimize_gpr": false,
+        "beta": 0.0,
+        "q_safe_dbm": -47.0,
+        "hysteresis_db": 1.0,
+        "degraded_s": 0.5,
+        "stable_s": 1.0,
+        "timeout_s": 120.0,
+        "stale_s": 1.5,
+        "noise_db": 2.0,
+        "grid_step_m": 1.0,
+        "monitor_window_s": 0.5,
+        "brake_timeout_s": 4.0,
+        "max_sample_travel_m": 0.5,
+        "verify_timeout_s": 2.0,
+        "bounds": [
+          -7.0,
+          -6.0,
+          7.0,
+          6.0
+        ],
+        "route": [
+          [
+            4.0,
+            3.0
+          ]
+        ],
+        "label": "coverage11-a-shadow-goal-direct",
+        "pair_id": "coverage11-a-shadow-goal-direct-0",
+        "history_from": "",
+        "continue_mission": true,
+        "recovery_enabled": false,
+        "mission_policy": "direct",
+        "policy_model": "research/coverage-3d/model.json",
+        "save_cir": false,
+        "loss_policy": "responsive",
+        "require_shadow_loss": false,
+        "shadow_goal": null,
+        "shadow_radius_m": 0.25,
+        "split": "test"
+      },
+      "scene_revision": "7d748e904e91",
+      "scene_sha256": "ea5e2ad2bc5aff91fcc290c4370393cd77e9bd0ff73b328f349126d6b4dc95fd",
+      "radio_field_sha256": "99fb2e937e333abcb8a8c9513c943b6b9703cb1b0c9a19fc4fed9261986447e9",
+      "started_at": "2026-12-12T15:08:07.143211+00:00",
+      "finished_at": "2026-12-12T15:09:05.859311+00:00",
+      "criterion": "synthetic RSSI proxy; not packet delivery",
+      "localization": "Gazebo ground truth",
+      "static_obstacles_only": true,
+      "software": {
+        "sionna-rt": "2.2.0",
+        "mitsuba": "3.9.1",
+        "numpy": "2.3.5",
+        "scikit-learn": "1.8.0"
+      },
+      "navigation_software": {
+        "nav2_planner": "1.3.14",
+        "nav2_controller": "1.3.14",
+        "clearpath_gz": "2.9.6"
+      },
+      "implementation_sha256": "b15d12900a8b480e0efe07b3a9ea4e2b029965f6eed8155bc7baec72679a63f9",
+      "navigation_config_yaml": "# Upstream Nav2 Jazzy plugins. Ground-truth localization is supplied by the runtime.\ncommon:\n  use_sim_time: true\n  enable_stamped_cmd_vel: false\nplanner_server:\n  expected_planner_frequency: 1.0\n  planner_plugins: [GridBased]\n  GridBased:\n    plugin: nav2_navfn_planner::NavfnPlanner\n    tolerance: 0.25\n    use_astar: true\n    allow_unknown: false\ncontroller_server:\n  controller_frequency: 20.0\n  min_x_velocity_threshold: 0.001\n  min_y_velocity_threshold: 0.001\n  min_theta_velocity_threshold: 0.001\n  failure_tolerance: 1.0\n  odom_topic: platform/odom/filtered\n  progress_checker_plugins: [progress_checker]\n  goal_checker_plugins: [goal_checker]\n  controller_plugins: [FollowPath]\n  progress_checker:\n    plugin: nav2_controller::SimpleProgressChecker\n    required_movement_radius: 0.15\n    movement_time_allowance: 20.0\n  goal_checker:\n    plugin: nav2_controller::SimpleGoalChecker\n    xy_goal_tolerance: 0.03\n    yaw_goal_tolerance: 0.05\n    stateful: false\n  FollowPath:\n    plugin: nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController\n    desired_linear_vel: 0.6\n    lookahead_dist: 0.5\n    lookahead_time: 0.8\n    min_lookahead_dist: 0.35\n    max_lookahead_dist: 0.7\n    use_velocity_scaled_lookahead_dist: true\n    rotate_to_heading_angular_vel: 1.0\n    use_rotate_to_heading: true\n    max_angular_accel: 1.2\n    transform_tolerance: 0.5\n    max_allowed_time_to_collision_up_to_carrot: 1.0\n    use_collision_detection: true\n    use_cost_regulated_linear_velocity_scaling: true\n    cost_scaling_dist: 0.8\n    cost_scaling_gain: 0.7\n    inflation_cost_scaling_factor: 3.0\nbehavior_server:\n  local_costmap_topic: local_costmap/costmap_raw\n  global_costmap_topic: global_costmap/costmap_raw\n  local_footprint_topic: local_costmap/published_footprint\n  global_footprint_topic: global_costmap/published_footprint\n  cycle_frequency: 10.0\n  behavior_plugins: [spin, backup, wait]\n  spin: {plugin: nav2_behaviors::Spin}\n  backup: {plugin: nav2_behaviors::BackUp}\n  wait: {plugin: nav2_behaviors::Wait}\n  local_frame: odom\n  global_frame: map\n  robot_base_frame: base_link\n  transform_tolerance: 0.5\nbt_navigator:\n  global_frame: map\n  robot_base_frame: base_link\n  odom_topic: platform/odom/filtered\n  transform_tolerance: 0.5\n  navigators: [navigate_to_pose]\n  navigate_to_pose:\n    plugin: nav2_bt_navigator::NavigateToPoseNavigator\ncostmap:\n  global_frame: map\n  robot_base_frame: base_link\n  update_frequency: 5.0\n  publish_frequency: 2.0\n  transform_tolerance: 0.5\n  resolution: 0.1\n  robot_radius: 0.55\n  track_unknown_space: true\n  plugins: [static_layer, inflation_layer]\n  static_layer:\n    plugin: nav2_costmap_2d::StaticLayer\n    map_subscribe_transient_local: true\n  inflation_layer:\n    plugin: nav2_costmap_2d::InflationLayer\n    cost_scaling_factor: 3.0\n    inflation_radius: 1.0\n",
+      "navigation_config_sha256": "02c667cc39a3506897322d0b5e733309fe4f82d252200185cb69773a3392b895",
+      "preparation": {
+        "kind": "cold",
+        "radio_reused": false,
+        "wall_s": 2.908515305999572
+      },
+      "shadow_preflight": null,
+      "solver_runtime": {
+        "drjit_merge_functions": true,
+        "isolation": "process-per-scene"
+      },
+      "coverage_model_sha256": null,
+      "coverage_training_versions": null,
+      "metrics": {
+        "success": true,
+        "duration_sim_s": 32.05,
+        "recovery_time_s": null,
+        "path_length_m": 8.311304754830497,
+        "recovery_path_length_m": 0.0,
+        "observation_count": 119,
+        "replans": 0,
+        "return_count": 0,
+        "additional_measurements": 0,
+        "exploration_cost_m": 0.0,
+        "outage_s": 21.0,
+        "longest_outage_s": 20.8,
+        "operator_interventions": 0,
+        "loss_line_of_sight": null,
+        "wall_duration_s": 58.703941194000436,
+        "loss_trigger_rssi_dbm": null,
+        "brake_distance_m": null,
+        "brake_time_s": null,
+        "loss_decision": null
+      },
+      "reason": "Original mission goal reached",
+      "execution_profile": {
+        "kind": "cold",
+        "radio_reused": false,
+        "wall_s": 2.908515305999572,
+        "ready_wall_s": 14.354135466000116,
+        "setup_retries": []
+      },
+      "evaluation_policy": "direct",
+      "repeat": 0,
+      "field": "coverage11-a",
+      "case": "shadow-goal"
+    },
+    {
+      "format_version": 1,
+      "experiment_id": "20261212T150922Z-8fdd11fc",
+      "status": "FAILED",
+      "config": {
+        "method": "B1",
+        "optimize_gpr": false,
+        "beta": 0.0,
+        "q_safe_dbm": -47.0,
+        "hysteresis_db": 1.0,
+        "degraded_s": 0.5,
+        "stable_s": 1.0,
+        "timeout_s": 120.0,
+        "stale_s": 1.5,
+        "noise_db": 2.0,
+        "grid_step_m": 1.0,
+        "monitor_window_s": 0.5,
+        "brake_timeout_s": 4.0,
+        "max_sample_travel_m": 0.5,
+        "verify_timeout_s": 2.0,
+        "bounds": [
+          -7.0,
+          -6.0,
+          7.0,
+          6.0
+        ],
+        "route": [
+          [
+            4.0,
+            3.0
+          ]
+        ],
+        "label": "coverage11-a-shadow-goal-reactive",
+        "pair_id": "coverage11-a-shadow-goal-reactive-0",
+        "history_from": "",
+        "continue_mission": true,
+        "recovery_enabled": true,
+        "mission_policy": "direct",
+        "policy_model": "research/coverage-3d/model.json",
+        "save_cir": false,
+        "loss_policy": "responsive",
+        "require_shadow_loss": false,
+        "shadow_goal": null,
+        "shadow_radius_m": 0.25,
+        "split": "test"
+      },
+      "scene_revision": "e38b051253a6",
+      "scene_sha256": "ea5e2ad2bc5aff91fcc290c4370393cd77e9bd0ff73b328f349126d6b4dc95fd",
+      "radio_field_sha256": "99fb2e937e333abcb8a8c9513c943b6b9703cb1b0c9a19fc4fed9261986447e9",
+      "started_at": "2026-12-12T15:09:22.066602+00:00",
+      "finished_at": "2026-12-12T15:13:07.041746+00:00",
+      "criterion": "synthetic RSSI proxy; not packet delivery",
+      "localization": "Gazebo ground truth",
+      "static_obstacles_only": true,
+      "software": {
+        "sionna-rt": "2.2.0",
+        "mitsuba": "3.9.1",
+        "numpy": "2.3.5",
+        "scikit-learn": "1.8.0"
+      },
+      "navigation_software": {
+        "nav2_planner": "1.3.14",
+        "nav2_controller": "1.3.14",
+        "clearpath_gz": "2.9.6"
+      },
+      "implementation_sha256": "b15d12900a8b480e0efe07b3a9ea4e2b029965f6eed8155bc7baec72679a63f9",
+      "navigation_config_yaml": "# Upstream Nav2 Jazzy plugins. Ground-truth localization is supplied by the runtime.\ncommon:\n  use_sim_time: true\n  enable_stamped_cmd_vel: false\nplanner_server:\n  expected_planner_frequency: 1.0\n  planner_plugins: [GridBased]\n  GridBased:\n    plugin: nav2_navfn_planner::NavfnPlanner\n    tolerance: 0.25\n    use_astar: true\n    allow_unknown: false\ncontroller_server:\n  controller_frequency: 20.0\n  min_x_velocity_threshold: 0.001\n  min_y_velocity_threshold: 0.001\n  min_theta_velocity_threshold: 0.001\n  failure_tolerance: 1.0\n  odom_topic: platform/odom/filtered\n  progress_checker_plugins: [progress_checker]\n  goal_checker_plugins: [goal_checker]\n  controller_plugins: [FollowPath]\n  progress_checker:\n    plugin: nav2_controller::SimpleProgressChecker\n    required_movement_radius: 0.15\n    movement_time_allowance: 20.0\n  goal_checker:\n    plugin: nav2_controller::SimpleGoalChecker\n    xy_goal_tolerance: 0.03\n    yaw_goal_tolerance: 0.05\n    stateful: false\n  FollowPath:\n    plugin: nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController\n    desired_linear_vel: 0.6\n    lookahead_dist: 0.5\n    lookahead_time: 0.8\n    min_lookahead_dist: 0.35\n    max_lookahead_dist: 0.7\n    use_velocity_scaled_lookahead_dist: true\n    rotate_to_heading_angular_vel: 1.0\n    use_rotate_to_heading: true\n    max_angular_accel: 1.2\n    transform_tolerance: 0.5\n    max_allowed_time_to_collision_up_to_carrot: 1.0\n    use_collision_detection: true\n    use_cost_regulated_linear_velocity_scaling: true\n    cost_scaling_dist: 0.8\n    cost_scaling_gain: 0.7\n    inflation_cost_scaling_factor: 3.0\nbehavior_server:\n  local_costmap_topic: local_costmap/costmap_raw\n  global_costmap_topic: global_costmap/costmap_raw\n  local_footprint_topic: local_costmap/published_footprint\n  global_footprint_topic: global_costmap/published_footprint\n  cycle_frequency: 10.0\n  behavior_plugins: [spin, backup, wait]\n  spin: {plugin: nav2_behaviors::Spin}\n  backup: {plugin: nav2_behaviors::BackUp}\n  wait: {plugin: nav2_behaviors::Wait}\n  local_frame: odom\n  global_frame: map\n  robot_base_frame: base_link\n  transform_tolerance: 0.5\nbt_navigator:\n  global_frame: map\n  robot_base_frame: base_link\n  odom_topic: platform/odom/filtered\n  transform_tolerance: 0.5\n  navigators: [navigate_to_pose]\n  navigate_to_pose:\n    plugin: nav2_bt_navigator::NavigateToPoseNavigator\ncostmap:\n  global_frame: map\n  robot_base_frame: base_link\n  update_frequency: 5.0\n  publish_frequency: 2.0\n  transform_tolerance: 0.5\n  resolution: 0.1\n  robot_radius: 0.55\n  track_unknown_space: true\n  plugins: [static_layer, inflation_layer]\n  static_layer:\n    plugin: nav2_costmap_2d::StaticLayer\n    map_subscribe_transient_local: true\n  inflation_layer:\n    plugin: nav2_costmap_2d::InflationLayer\n    cost_scaling_factor: 3.0\n    inflation_radius: 1.0\n",
+      "navigation_config_sha256": "02c667cc39a3506897322d0b5e733309fe4f82d252200185cb69773a3392b895",
+      "preparation": {
+        "kind": "cold",
+        "radio_reused": false,
+        "wall_s": 2.8720168669997292
+      },
+      "shadow_preflight": null,
+      "solver_runtime": {
+        "drjit_merge_functions": true,
+        "isolation": "process-per-scene"
+      },
+      "coverage_model_sha256": null,
+      "coverage_training_versions": null,
+      "metrics": {
+        "success": false,
+        "duration_sim_s": 120.25,
+        "recovery_time_s": 3.5,
+        "path_length_m": 6.7962684259338895,
+        "recovery_path_length_m": 1.7416103684445277,
+        "observation_count": 442,
+        "replans": 19,
+        "return_count": 7,
+        "additional_measurements": 0,
+        "exploration_cost_m": 0.0,
+        "outage_s": 75.59999999999998,
+        "longest_outage_s": 16.849999999999994,
+        "operator_interventions": 0,
+        "loss_line_of_sight": false,
+        "wall_duration_s": 224.95318397400024,
+        "loss_trigger_rssi_dbm": -79.40205678664653,
+        "brake_distance_m": 0.03842868209088473,
+        "brake_time_s": 1.7999999999999972,
+        "loss_decision": "sustained_weak_rssi"
+      },
+      "reason": "Experiment timeout",
+      "execution_profile": {
+        "kind": "cold",
+        "radio_reused": false,
+        "wall_s": 2.8720168669997292,
+        "ready_wall_s": 13.910212273999605,
+        "setup_retries": []
+      },
+      "evaluation_policy": "reactive",
+      "repeat": 0,
+      "field": "coverage11-a",
+      "case": "shadow-goal"
+    },
+    {
+      "format_version": 1,
+      "experiment_id": "20261212T151328Z-bb80875a",
+      "status": "MISSION_COMPLETE",
+      "config": {
+        "method": "B1",
+        "optimize_gpr": false,
+        "beta": 0.0,
+        "q_safe_dbm": -47.0,
+        "hysteresis_db": 1.0,
+        "degraded_s": 0.5,
+        "stable_s": 1.0,
+        "timeout_s": 120.0,
+        "stale_s": 1.5,
+        "noise_db": 2.0,
+        "grid_step_m": 1.0,
+        "monitor_window_s": 0.5,
+        "brake_timeout_s": 4.0,
+        "max_sample_travel_m": 0.5,
+        "verify_timeout_s": 2.0,
+        "bounds": [
+          -7.0,
+          -6.0,
+          7.0,
+          6.0
+        ],
+        "route": [
+          [
+            4.0,
+            3.0
+          ]
+        ],
+        "label": "coverage11-a-shadow-goal-gpr_cost",
+        "pair_id": "coverage11-a-shadow-goal-gpr_cost-0",
+        "history_from": "",
+        "continue_mission": true,
+        "recovery_enabled": false,
+        "mission_policy": "gpr_cost",
+        "policy_model": "research/coverage-3d/model.json",
+        "save_cir": false,
+        "loss_policy": "responsive",
+        "require_shadow_loss": false,
+        "shadow_goal": null,
+        "shadow_radius_m": 0.25,
+        "split": "test"
+      },
+      "scene_revision": "2541ed0ba025",
+      "scene_sha256": "ea5e2ad2bc5aff91fcc290c4370393cd77e9bd0ff73b328f349126d6b4dc95fd",
+      "radio_field_sha256": "99fb2e937e333abcb8a8c9513c943b6b9703cb1b0c9a19fc4fed9261986447e9",
+      "started_at": "2026-12-12T15:13:28.098855+00:00",
+      "finished_at": "2026-12-12T15:16:08.458886+00:00",
+      "criterion": "synthetic RSSI proxy; not packet delivery",
+      "localization": "Gazebo ground truth",
+      "static_obstacles_only": true,
+      "software": {
+        "sionna-rt": "2.2.0",
+        "mitsuba": "3.9.1",
+        "numpy": "2.3.5",
+        "scikit-learn": "1.8.0"
+      },
+      "navigation_software": {
+        "nav2_planner": "1.3.14",
+        "nav2_controller": "1.3.14",
+        "clearpath_gz": "2.9.6"
+      },
+      "implementation_sha256": "b15d12900a8b480e0efe07b3a9ea4e2b029965f6eed8155bc7baec72679a63f9",
+      "navigation_config_yaml": "# Upstream Nav2 Jazzy plugins. Ground-truth localization is supplied by the runtime.\ncommon:\n  use_sim_time: true\n  enable_stamped_cmd_vel: false\nplanner_server:\n  expected_planner_frequency: 1.0\n  planner_plugins: [GridBased]\n  GridBased:\n    plugin: nav2_navfn_planner::NavfnPlanner\n    tolerance: 0.25\n    use_astar: true\n    allow_unknown: false\ncontroller_server:\n  controller_frequency: 20.0\n  min_x_velocity_threshold: 0.001\n  min_y_velocity_threshold: 0.001\n  min_theta_velocity_threshold: 0.001\n  failure_tolerance: 1.0\n  odom_topic: platform/odom/filtered\n  progress_checker_plugins: [progress_checker]\n  goal_checker_plugins: [goal_checker]\n  controller_plugins: [FollowPath]\n  progress_checker:\n    plugin: nav2_controller::SimpleProgressChecker\n    required_movement_radius: 0.15\n    movement_time_allowance: 20.0\n  goal_checker:\n    plugin: nav2_controller::SimpleGoalChecker\n    xy_goal_tolerance: 0.03\n    yaw_goal_tolerance: 0.05\n    stateful: false\n  FollowPath:\n    plugin: nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController\n    desired_linear_vel: 0.6\n    lookahead_dist: 0.5\n    lookahead_time: 0.8\n    min_lookahead_dist: 0.35\n    max_lookahead_dist: 0.7\n    use_velocity_scaled_lookahead_dist: true\n    rotate_to_heading_angular_vel: 1.0\n    use_rotate_to_heading: true\n    max_angular_accel: 1.2\n    transform_tolerance: 0.5\n    max_allowed_time_to_collision_up_to_carrot: 1.0\n    use_collision_detection: true\n    use_cost_regulated_linear_velocity_scaling: true\n    cost_scaling_dist: 0.8\n    cost_scaling_gain: 0.7\n    inflation_cost_scaling_factor: 3.0\nbehavior_server:\n  local_costmap_topic: local_costmap/costmap_raw\n  global_costmap_topic: global_costmap/costmap_raw\n  local_footprint_topic: local_costmap/published_footprint\n  global_footprint_topic: global_costmap/published_footprint\n  cycle_frequency: 10.0\n  behavior_plugins: [spin, backup, wait]\n  spin: {plugin: nav2_behaviors::Spin}\n  backup: {plugin: nav2_behaviors::BackUp}\n  wait: {plugin: nav2_behaviors::Wait}\n  local_frame: odom\n  global_frame: map\n  robot_base_frame: base_link\n  transform_tolerance: 0.5\nbt_navigator:\n  global_frame: map\n  robot_base_frame: base_link\n  odom_topic: platform/odom/filtered\n  transform_tolerance: 0.5\n  navigators: [navigate_to_pose]\n  navigate_to_pose:\n    plugin: nav2_bt_navigator::NavigateToPoseNavigator\ncostmap:\n  global_frame: map\n  robot_base_frame: base_link\n  update_frequency: 5.0\n  publish_frequency: 2.0\n  transform_tolerance: 0.5\n  resolution: 0.1\n  robot_radius: 0.55\n  track_unknown_space: true\n  plugins: [static_layer, inflation_layer]\n  static_layer:\n    plugin: nav2_costmap_2d::StaticLayer\n    map_subscribe_transient_local: true\n  inflation_layer:\n    plugin: nav2_costmap_2d::InflationLayer\n    cost_scaling_factor: 3.0\n    inflation_radius: 1.0\n",
+      "navigation_config_sha256": "02c667cc39a3506897322d0b5e733309fe4f82d252200185cb69773a3392b895",
+      "preparation": {
+        "kind": "cold",
+        "radio_reused": false,
+        "wall_s": 3.3512298349996854
+      },
+      "shadow_preflight": null,
+      "solver_runtime": {
+        "drjit_merge_functions": true,
+        "isolation": "process-per-scene"
+      },
+      "coverage_model_sha256": "4e70547caba5895927e652e661a6d404210a915da16420395460389dcac81699",
+      "coverage_training_versions": {
+        "numpy": "2.3.5",
+        "scipy": "1.17.0",
+        "scikit-learn": "1.8.0"
+      },
+      "metrics": {
+        "success": true,
+        "duration_sim_s": 85.9,
+        "recovery_time_s": null,
+        "path_length_m": 9.403274621323819,
+        "recovery_path_length_m": 0.0,
+        "observation_count": 315,
+        "replans": 9,
+        "return_count": 0,
+        "additional_measurements": 0,
+        "exploration_cost_m": 0.0,
+        "outage_s": 52.699999999999996,
+        "longest_outage_s": 52.4,
+        "operator_interventions": 0,
+        "loss_line_of_sight": null,
+        "wall_duration_s": 160.34791763200064,
+        "loss_trigger_rssi_dbm": null,
+        "brake_distance_m": null,
+        "brake_time_s": null,
+        "loss_decision": null
+      },
+      "reason": "Original mission goal reached",
+      "execution_profile": {
+        "kind": "cold",
+        "radio_reused": false,
+        "wall_s": 3.3512298349996854,
+        "ready_wall_s": 15.329863936999573,
+        "setup_retries": []
+      },
+      "evaluation_policy": "gpr_cost",
+      "repeat": 0,
+      "field": "coverage11-a",
+      "case": "shadow-goal"
+    },
+    {
+      "format_version": 1,
+      "experiment_id": "20261212T151625Z-4e833452",
+      "status": "MISSION_COMPLETE",
+      "config": {
+        "method": "B1",
+        "optimize_gpr": false,
+        "beta": 0.0,
+        "q_safe_dbm": -47.0,
+        "hysteresis_db": 1.0,
+        "degraded_s": 0.5,
+        "stable_s": 1.0,
+        "timeout_s": 120.0,
+        "stale_s": 1.5,
+        "noise_db": 2.0,
+        "grid_step_m": 1.0,
+        "monitor_window_s": 0.5,
+        "brake_timeout_s": 4.0,
+        "max_sample_travel_m": 0.5,
+        "verify_timeout_s": 2.0,
+        "bounds": [
+          -7.0,
+          -6.0,
+          7.0,
+          6.0
+        ],
+        "route": [
+          [
+            4.0,
+            3.0
+          ]
+        ],
+        "label": "coverage11-a-shadow-goal-learned",
+        "pair_id": "coverage11-a-shadow-goal-learned-0",
+        "history_from": "",
+        "continue_mission": true,
+        "recovery_enabled": false,
+        "mission_policy": "learned",
+        "policy_model": "research/coverage-3d/model.json",
+        "save_cir": false,
+        "loss_policy": "responsive",
+        "require_shadow_loss": false,
+        "shadow_goal": null,
+        "shadow_radius_m": 0.25,
+        "split": "test"
+      },
+      "scene_revision": "5f97a49bfb44",
+      "scene_sha256": "ea5e2ad2bc5aff91fcc290c4370393cd77e9bd0ff73b328f349126d6b4dc95fd",
+      "radio_field_sha256": "99fb2e937e333abcb8a8c9513c943b6b9703cb1b0c9a19fc4fed9261986447e9",
+      "started_at": "2026-12-12T15:16:25.751686+00:00",
+      "finished_at": "2026-12-12T15:19:59.866788+00:00",
+      "criterion": "synthetic RSSI proxy; not packet delivery",
+      "localization": "Gazebo ground truth",
+      "static_obstacles_only": true,
+      "software": {
+        "sionna-rt": "2.2.0",
+        "mitsuba": "3.9.1",
+        "numpy": "2.3.5",
+        "scikit-learn": "1.8.0"
+      },
+      "navigation_software": {
+        "nav2_planner": "1.3.14",
+        "nav2_controller": "1.3.14",
+        "clearpath_gz": "2.9.6"
+      },
+      "implementation_sha256": "b15d12900a8b480e0efe07b3a9ea4e2b029965f6eed8155bc7baec72679a63f9",
+      "navigation_config_yaml": "# Upstream Nav2 Jazzy plugins. Ground-truth localization is supplied by the runtime.\ncommon:\n  use_sim_time: true\n  enable_stamped_cmd_vel: false\nplanner_server:\n  expected_planner_frequency: 1.0\n  planner_plugins: [GridBased]\n  GridBased:\n    plugin: nav2_navfn_planner::NavfnPlanner\n    tolerance: 0.25\n    use_astar: true\n    allow_unknown: false\ncontroller_server:\n  controller_frequency: 20.0\n  min_x_velocity_threshold: 0.001\n  min_y_velocity_threshold: 0.001\n  min_theta_velocity_threshold: 0.001\n  failure_tolerance: 1.0\n  odom_topic: platform/odom/filtered\n  progress_checker_plugins: [progress_checker]\n  goal_checker_plugins: [goal_checker]\n  controller_plugins: [FollowPath]\n  progress_checker:\n    plugin: nav2_controller::SimpleProgressChecker\n    required_movement_radius: 0.15\n    movement_time_allowance: 20.0\n  goal_checker:\n    plugin: nav2_controller::SimpleGoalChecker\n    xy_goal_tolerance: 0.03\n    yaw_goal_tolerance: 0.05\n    stateful: false\n  FollowPath:\n    plugin: nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController\n    desired_linear_vel: 0.6\n    lookahead_dist: 0.5\n    lookahead_time: 0.8\n    min_lookahead_dist: 0.35\n    max_lookahead_dist: 0.7\n    use_velocity_scaled_lookahead_dist: true\n    rotate_to_heading_angular_vel: 1.0\n    use_rotate_to_heading: true\n    max_angular_accel: 1.2\n    transform_tolerance: 0.5\n    max_allowed_time_to_collision_up_to_carrot: 1.0\n    use_collision_detection: true\n    use_cost_regulated_linear_velocity_scaling: true\n    cost_scaling_dist: 0.8\n    cost_scaling_gain: 0.7\n    inflation_cost_scaling_factor: 3.0\nbehavior_server:\n  local_costmap_topic: local_costmap/costmap_raw\n  global_costmap_topic: global_costmap/costmap_raw\n  local_footprint_topic: local_costmap/published_footprint\n  global_footprint_topic: global_costmap/published_footprint\n  cycle_frequency: 10.0\n  behavior_plugins: [spin, backup, wait]\n  spin: {plugin: nav2_behaviors::Spin}\n  backup: {plugin: nav2_behaviors::BackUp}\n  wait: {plugin: nav2_behaviors::Wait}\n  local_frame: odom\n  global_frame: map\n  robot_base_frame: base_link\n  transform_tolerance: 0.5\nbt_navigator:\n  global_frame: map\n  robot_base_frame: base_link\n  odom_topic: platform/odom/filtered\n  transform_tolerance: 0.5\n  navigators: [navigate_to_pose]\n  navigate_to_pose:\n    plugin: nav2_bt_navigator::NavigateToPoseNavigator\ncostmap:\n  global_frame: map\n  robot_base_frame: base_link\n  update_frequency: 5.0\n  publish_frequency: 2.0\n  transform_tolerance: 0.5\n  resolution: 0.1\n  robot_radius: 0.55\n  track_unknown_space: true\n  plugins: [static_layer, inflation_layer]\n  static_layer:\n    plugin: nav2_costmap_2d::StaticLayer\n    map_subscribe_transient_local: true\n  inflation_layer:\n    plugin: nav2_costmap_2d::InflationLayer\n    cost_scaling_factor: 3.0\n    inflation_radius: 1.0\n",
+      "navigation_config_sha256": "02c667cc39a3506897322d0b5e733309fe4f82d252200185cb69773a3392b895",
+      "preparation": {
+        "kind": "cold",
+        "radio_reused": false,
+        "wall_s": 3.092528203999791
+      },
+      "shadow_preflight": null,
+      "solver_runtime": {
+        "drjit_merge_functions": true,
+        "isolation": "process-per-scene"
+      },
+      "coverage_model_sha256": "4e70547caba5895927e652e661a6d404210a915da16420395460389dcac81699",
+      "coverage_training_versions": {
+        "numpy": "2.3.5",
+        "scipy": "1.17.0",
+        "scikit-learn": "1.8.0"
+      },
+      "metrics": {
+        "success": true,
+        "duration_sim_s": 114.60000000000001,
+        "recovery_time_s": null,
+        "path_length_m": 10.240635892261723,
+        "recovery_path_length_m": 0.0,
+        "observation_count": 417,
+        "replans": 9,
+        "return_count": 0,
+        "additional_measurements": 0,
+        "exploration_cost_m": 0.0,
+        "outage_s": 81.7,
+        "longest_outage_s": 81.35000000000001,
+        "operator_interventions": 0,
+        "loss_line_of_sight": null,
+        "wall_duration_s": 214.10410730200056,
+        "loss_trigger_rssi_dbm": null,
+        "brake_distance_m": null,
+        "brake_time_s": null,
+        "loss_decision": null
+      },
+      "reason": "Original mission goal reached",
+      "execution_profile": {
+        "kind": "cold",
+        "radio_reused": false,
+        "wall_s": 3.092528203999791,
+        "ready_wall_s": 14.18285424700025,
+        "setup_retries": []
+      },
+      "evaluation_policy": "learned",
+      "repeat": 0,
+      "field": "coverage11-a",
+      "case": "shadow-goal"
+    }
+  ]
+}

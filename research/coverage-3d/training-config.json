@@ -1,0 +1,33 @@
+{
+  "base_model_sha256": "4c9888307a47a0551bead7b544dff9049de50817dbc3b0a1f8dcc0a0e4746a61",
+  "seed": 911,
+  "population": 3,
+  "generations": 1,
+  "initial_sigma": 0.35,
+  "train_fields": [
+    "coverage01-a",
+    "coverage02-a"
+  ],
+  "validation_fields": [
+    "coverage09-a"
+  ],
+  "case": {
+    "id": "shadow-goal",
+    "start": [
+      5.0,
+      -5.0
+    ],
+    "goal": [
+      4.0,
+      3.0
+    ]
+  },
+  "timeout_s": 120.0,
+  "recovery": "continue",
+  "references": {
+    "coverage01-a": "e60e0888298949dbabe695ce7c6c01ab0062f057ee29233ec56d9d9fefacd7ec",
+    "coverage02-a": "b92f518aa40bde04c21935cd30df2569d6401f4ac963082eb4e3a391d734fd07",
+    "coverage09-a": "5dbc428d0d7e0b9e09c1908cebacecef5d4e824f2e74724785f4e6c77b34237c"
+  },
+  "trainer_sha256": "b4f5254e74bc1d4d98ea83085b9e072625b87191afcf6e8b71d1247e9b382c53"
+}

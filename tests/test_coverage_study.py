@@ -92,10 +92,13 @@ class CoverageStudyTests(unittest.TestCase):
             args=argparse.Namespace(base='research/coverage-study/model.json',output=output,
                 train_fields=None,validation_fields=None,case='passages',archive=Path('research/coverage-fields.zip'),
                 seed=911,initial_sigma=.35,url='http://127.0.0.1:8010',timeout=60.,population=3,generations=1,
-                recovery='continue')
+                recovery='continue',resume=False)
             with patch.object(train_gazebo_policy,'run_trial',side_effect=RuntimeError('setup failure')):
                 with self.assertRaisesRegex(RuntimeError,'failed attempt saved'):train_gazebo_policy.train(args)
             self.assertFalse((output/'model.json').exists())
             self.assertEqual(json.loads((output/'physical-attempts.jsonl').read_text())['status'],'SETUP_OR_RUN_FAILED')
+            args.resume=True;args.seed+=1
+            with self.assertRaisesRegex(ValueError,'Resume configuration'):
+                train_gazebo_policy.train(args)
 
 if __name__=='__main__':unittest.main()

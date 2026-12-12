@@ -71,7 +71,20 @@ def train(args):
     if train_hashes & val_hashes or (train_hashes|val_hashes)&test_hashes:
         raise ValueError('Physical train/validation/test share an identical geometry')
     output.mkdir(parents=True,exist_ok=True)
-    if (output/'physical-attempts.jsonl').exists():raise ValueError('Use a fresh output directory')
+    attempts_file=output/'physical-attempts.jsonl';config_file=output/'training-config.json'
+    run_config={'base_model_sha256':base_sha,'seed':args.seed,'population':args.population,
+        'generations':args.generations,'initial_sigma':args.initial_sigma,'train_fields':train_fields,
+        'validation_fields':val_fields,'case':case,'timeout_s':args.timeout,'recovery':args.recovery,
+        'references':{name:fields[name][1] for name in fields},
+        'trainer_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
+    if attempts_file.exists():
+        if not args.resume:raise ValueError('Use a fresh output directory or --resume')
+        if not config_file.exists() or json.loads(config_file.read_text())!=run_config:
+            raise ValueError('Resume configuration or source differs from the original run')
+        previous=[json.loads(line) for line in attempts_file.read_text().splitlines() if line]
+    else:
+        if args.resume:raise ValueError('No saved attempts to resume')
+        config_file.write_text(json.dumps(run_config,indent=2)+'\n');previous=[]
     candidate_root=ROOT/'.runtime'/'models';candidate_root.mkdir(parents=True,exist_ok=True)
     run_id=hashlib.sha256(str(output).encode()).hexdigest()[:10]
     api=API(args.url);rng=np.random.default_rng(args.seed)
@@ -84,6 +97,16 @@ def train(args):
         (ROOT/relative).write_text(content)
         candidates_dir=output/'candidates';candidates_dir.mkdir(exist_ok=True)
         (candidates_dir/Path(relative).name).write_text(content)
+        candidate_sha=hashlib.sha256(content.encode()).hexdigest()
+        matching=[row for row in previous if row.get('phase')==phase and row.get('field')==field and
+                  row.get('generation')==generation and row.get('candidate')==candidate and
+                  row.get('candidate_sha256')==candidate_sha and 'reward' in row]
+        if matching:
+            row=matching[-1]
+            if not (output/(row['experiment_id']+'.zip')).is_file():
+                raise ValueError('Cannot resume: a recorded physical episode archive is missing')
+            print('Reusing recorded physical episode '+row['experiment_id'],flush=True)
+            return row
         scene,digest=fields[field]
         trial=make_trial(scene,field,case,'learned',relative,args.timeout,phase)
         # In continue mode the policy replans at each waypoint even during a
@@ -96,14 +119,15 @@ def train(args):
             measured=score_record(result,archive,case['goal'])
             row={'phase':phase,'generation':generation,'candidate':candidate,'field':field,
                  'experiment_id':identity,'status':result['status'],'reference_sha256':digest,
-                 'candidate_sha256':hashlib.sha256(content.encode()).hexdigest(),
+                 'candidate_sha256':candidate_sha,
                  'software':result.get('software',{}),'navigation_software':result.get('navigation_software',{}),**measured}
         except Exception as error:
             row={'phase':phase,'generation':generation,'candidate':candidate,'field':field,
                  'status':'SETUP_OR_RUN_FAILED','reason':str(error),'reference_sha256':digest}
-            with (output/'physical-attempts.jsonl').open('a') as f:f.write(json.dumps(row)+'\n')
+            with attempts_file.open('a') as f:f.write(json.dumps(row)+'\n')
             raise RuntimeError('Physical training stopped; failed attempt saved: '+str(error)) from error
-        with (output/'physical-attempts.jsonl').open('a') as f:f.write(json.dumps(row,allow_nan=False)+'\n')
+        with attempts_file.open('a') as f:f.write(json.dumps(row,allow_nan=False)+'\n')
+        previous.append(row)
         print(json.dumps(row),flush=True);return row
     for generation in range(args.generations):
         candidates=[center.copy()]+[center+rng.normal(size=len(center))*scale for _ in range(args.population-1)]
@@ -138,6 +162,7 @@ def main():
     p.add_argument('--population',type=int,default=3);p.add_argument('--generations',type=int,default=1)
     p.add_argument('--initial-sigma',type=float,default=.35);p.add_argument('--timeout',type=float,default=60.)
     p.add_argument('--recovery',choices=('continue','reactive'),default='continue')
+    p.add_argument('--resume',action='store_true',help='Resume a matching interrupted training run')
     args=p.parse_args()
     if args.population<3 or args.generations<1 or not .01<=args.initial_sigma<=3 or not 5<=args.timeout<=1800:
         p.error('Invalid training budget')

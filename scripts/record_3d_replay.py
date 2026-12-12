@@ -28,12 +28,16 @@ def main():
         slider=page.locator('#timeline')
         duration=float(slider.get_attribute('max'))-float(slider.get_attribute('min'))
         page.locator('#replay-reset').click();page.locator('#play').click()
-        remaining=args.seconds or min(300.,max(5.,duration/1.5+10.))
+        # Software-rendered WebGL can run the UI's replay timer substantially
+        # slower than real time, especially for long timelines.
+        remaining=args.seconds or min(300.,max(30.,duration*2.5+20.))
         while remaining>0:
             chunk=min(1.,remaining);page.wait_for_timeout(chunk*1000);remaining-=chunk
             if float(slider.input_value())>=float(slider.get_attribute('max'))-.05:break
         if float(slider.input_value())<float(slider.get_attribute('max'))-.05:
-            raise TimeoutError('Replay did not reach the end; increase --seconds')
+            raise TimeoutError('Replay did not reach the end: '
+                               f'{slider.input_value()} of {slider.get_attribute("max")} sim seconds; '
+                               'increase --seconds or use a shorter episode')
         if errors:raise RuntimeError('Replay JavaScript error: '+errors[0])
         video=page.video;page.close();context.close();source=video.path();browser.close()
         subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',source,'-c:v','libx264',

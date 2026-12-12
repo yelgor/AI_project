@@ -1,0 +1,5 @@
+field,case,evaluation_policy,repeat,experiment_id,status,reason,success,duration_sim_s,outage_s,longest_outage_s,path_length_m,return_count,replans,observation_count,additional_measurements,exploration_cost_m
+coverage11-a,short-gap,direct,0,20261212T150322Z-eaa43f13,MISSION_COMPLETE,Original mission goal reached,True,16.55,0.0,0.0,6.219905038922777,0,0,60,0,0.0
+coverage11-a,short-gap,reactive,0,20261212T150406Z-a774f94b,MISSION_COMPLETE,Original mission goal reached,True,16.8,0.0,0.0,6.237612748354236,0,0,63,0,0.0
+coverage11-a,short-gap,gpr_cost,0,20261212T150453Z-c5ac0ef6,MISSION_COMPLETE,Original mission goal reached,True,41.35,0.0,0.0,7.035001149258407,0,7,151,0,0.0
+coverage11-a,short-gap,learned,0,20261212T150624Z-67a9e8a5,MISSION_COMPLETE,Original mission goal reached,True,43.25,0.0,0.0,7.078672102572478,0,7,161,0,0.0

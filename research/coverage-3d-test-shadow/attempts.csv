@@ -1,0 +1,5 @@
+field,case,evaluation_policy,repeat,experiment_id,status,reason,success,duration_sim_s,outage_s,longest_outage_s,path_length_m,return_count,replans,observation_count,additional_measurements,exploration_cost_m
+coverage11-a,shadow-goal,direct,0,20261212T150807Z-9e4027d5,MISSION_COMPLETE,Original mission goal reached,True,32.05,21.0,20.8,8.311304754830497,0,0,119,0,0.0
+coverage11-a,shadow-goal,reactive,0,20261212T150922Z-8fdd11fc,FAILED,Experiment timeout,False,120.25,75.59999999999998,16.849999999999994,6.7962684259338895,7,19,442,0,0.0
+coverage11-a,shadow-goal,gpr_cost,0,20261212T151328Z-bb80875a,MISSION_COMPLETE,Original mission goal reached,True,85.9,52.699999999999996,52.4,9.403274621323819,0,9,315,0,0.0
+coverage11-a,shadow-goal,learned,0,20261212T151625Z-4e833452,MISSION_COMPLETE,Original mission goal reached,True,114.60000000000001,81.7,81.35000000000001,10.240635892261723,0,9,417,0,0.0
