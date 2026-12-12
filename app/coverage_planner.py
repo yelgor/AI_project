@@ -68,7 +68,11 @@ def decision(graph, method, observations, position, now, remaining_s, visited, r
     cur=graph.nearest(position)
     if math.dist(graph.coords[cur],position[:2])>.9 or not math.isfinite(graph.dist[cur]):
         raise ValueError('Robot is not near a connected free waypoint')
-    if cur==graph.goal:return {'final':True,'position':list(position[:2]),'node':cur}
+    if cur==graph.goal:
+        if method=='gpr_strict' and (observations[-1].get('rssi_dbm') is None or
+                                    observations[-1]['rssi_dbm']<graph.config['q_dbm']):
+            raise ValueError('No predicted safe path: goal measurement is below the threshold')
+        return {'final':True,'position':list(position[:2]),'node':cur}
     rows=[r for r in observations if r.get('rssi_dbm') is not None]
     mean,std=posterior(graph,rows,cur)
     counts=np.zeros(len(graph.coords),dtype=int)
@@ -89,11 +93,27 @@ def decision(graph, method, observations, position, now, remaining_s, visited, r
            'recovering':False,'return_trail':[],'mu':mean,'sigma':std}
     options=[j for j in graph.neighbors[cur] if tuple(graph.coords[j]) not in rejected]
     original=graph.neighbors[cur];graph.neighbors[cur]=options
-    try:node,reason=choose(graph,method,state,weights)
+    try:
+        if method=='gpr_strict':
+            # A refusal is about the causal posterior only, not a proof that
+            # no physically feasible radio route exists in the hidden field.
+            safe=mean-graph.config['beta']*std>=graph.config['q_dbm']
+            ii=[];jj=[]
+            for i,neighbors in enumerate(graph.neighbors):
+                if i!=cur and not safe[i]:continue
+                for j in neighbors:
+                    if safe[j]:ii.append(i);jj.append(j)
+            edges=csr_matrix((np.ones(len(ii)),(ii,jj)),shape=(len(graph.coords),len(graph.coords)))
+            distance,previous=dijkstra(edges,indices=cur,return_predecessors=True)
+            if not math.isfinite(distance[graph.goal]):raise ValueError('No predicted safe path under the current GPR confidence bound')
+            node=graph.goal
+            while previous[node]!=cur:node=int(previous[node])
+            reason='gpr_strict_safe_path'
+        else:node,reason=choose(graph,method,state,weights)
     finally:graph.neighbors[cur]=original
     if node is None:raise ValueError('No reachable coverage waypoint candidate')
     probing=False
-    if explore:
+    if explore and method!='gpr_strict':
         # A local information-seeking detour: only unknown neighbors, no more
         # than one metre farther from the goal in graph distance. The model sees
         # acquired measurements, never the held-out RF reference.

@@ -68,7 +68,7 @@ def configuration(data):
     if result['continue_mission'] and (not result['route'] or result['history_from']):
         raise ValueError('continue_mission requires an initial route and no seeded history')
     result['mission_policy']=data.get('mission_policy','direct')
-    if result['mission_policy'] not in ('direct','gpr_cost','learned'):
+    if result['mission_policy'] not in ('direct','gpr_cost','gpr_strict','learned'):
         raise ValueError('Invalid mission_policy')
     result['policy_model']=str(data.get('policy_model','research/coverage-study/model.json'))
     if result['mission_policy']!='direct' and not result['continue_mission']:

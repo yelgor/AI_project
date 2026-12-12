@@ -13,6 +13,7 @@ from app.scenario import preset, normalize
 from app.radio_maps import RadioMap
 from app.experiments import Experiments, configuration, select_target, target_order
 from app.packet_link import PacketLink
+from app.coverage_planner import CoverageGraph, decision, load_policy
 
 
 class MapTests(unittest.TestCase):
@@ -286,6 +287,19 @@ class ExperimentTests(unittest.TestCase):
         self.assertEqual(target_order(route,[1,2,2,1],[0,0],'priority_nearest'),[1,2,0,3])
         self.assertEqual(target_order(route,[1,2,2,1],[0,0],'given'),[0,1,2,3])
         with self.assertRaises(ValueError):configuration({'route':[[1,0]],'goal_priorities':[]})
+
+    def test_strict_gpr_refuses_unconfirmed_path_without_oracle(self):
+        model,_=load_policy('research/coverage-3d/model.json')
+        graph=CoverageGraph(self.session.scene,[-3,-3,3,3],[2,0],model,.83)
+        observation=[{'position_m':[0,0,.83],'rssi_dbm':-30,'available_at_sim_time_s':0}]
+        means=np.full(len(graph.coords),-80.);std=np.zeros(len(graph.coords))
+        with patch('app.coverage_planner.posterior',return_value=(means,std)):
+            with self.assertRaisesRegex(ValueError,'No predicted safe path'):
+                decision(graph,'gpr_strict',observation,[0,0],0,20,[],set(),model['weights'])
+        with patch('app.coverage_planner.posterior',return_value=(np.full(len(graph.coords),-20.),std)):
+            result=decision(graph,'gpr_strict',observation,[0,0],0,20,[],set(),model['weights'])
+        self.assertEqual(result['reason'],'gpr_strict_safe_path')
+        self.assertEqual(result['position'],[1.,0.])
 
     def test_configuration_rejects_invalid_and_large_grid(self):
         for data in ({'bounds':[1,1,0,0]},{'beta':float('nan')},{'bounds':[-100,-100,100,100],'grid_step_m':.3}):

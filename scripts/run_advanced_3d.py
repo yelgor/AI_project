@@ -34,7 +34,8 @@ def trial_spec(field,layout,mode,timeout,policy='gpr_cost',enforce=False,priorit
     case={'id':'advanced-multigoal','start':start, 'goal':route[-1][:2]}
     for point in [start]+[p[:2] for p in route]:
         if not free(scene,*point,.56):raise ValueError(f'Blocked mission point: {point}')
-    trial=make_trial(scene,field,case,policy,'research/coverage-3d/model.json',timeout,'test')
+    trial=make_trial(scene,field,case,'gpr_cost' if policy=='gpr_strict' else policy,'research/coverage-3d/model.json',timeout,'test')
+    trial['config']['mission_policy']=policy
     trial['name']=f'hard-district-{layout}-{mode}'
     # The final target's requested heading follows the last northbound segment.
     trial['route']=route
@@ -57,7 +58,7 @@ def main():
     p.add_argument('--field',default='coverage11-a');p.add_argument('--layout',type=int,choices=(1,2),default=1)
     p.add_argument('--mode',choices=('static','dynamic','relay','explore'),default='explore')
     p.add_argument('--mission',choices=('survey','traverse'),default='survey')
-    p.add_argument('--policy',choices=('direct','gpr_cost','learned'),default='gpr_cost')
+    p.add_argument('--policy',choices=('direct','gpr_cost','gpr_strict','learned'),default='gpr_cost')
     p.add_argument('--enforce-outage',action='store_true')
     p.add_argument('--outage-budget',type=float,default=20.)
     p.add_argument('--continuous-budget',type=float,default=10.)
