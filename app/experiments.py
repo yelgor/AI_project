@@ -56,8 +56,17 @@ def configuration(data):
     result['pair_id']=str(data.get('pair_id',''))[:100]
     result['history_from']=str(data.get('history_from',''))
     result['continue_mission']=bool(data.get('continue_mission',False))
+    result['recovery_enabled']=bool(data.get('recovery_enabled',True))
     if result['continue_mission'] and (not result['route'] or result['history_from']):
         raise ValueError('continue_mission requires an initial route and no seeded history')
+    result['mission_policy']=data.get('mission_policy','direct')
+    if result['mission_policy'] not in ('direct','gpr_cost','learned'):
+        raise ValueError('Invalid mission_policy')
+    result['policy_model']=str(data.get('policy_model','research/coverage-study/model.json'))
+    if result['mission_policy']!='direct' and (not result['continue_mission'] or len(result['route'])!=1):
+        raise ValueError('Coverage policy requires continue_mission and exactly one goal')
+    if not result['recovery_enabled'] and not result['continue_mission']:
+        raise ValueError('Disabling recovery requires a complete mission')
     result['save_cir']=bool(data.get('save_cir',True))
     result['loss_policy']=data.get('loss_policy','anchor')
     if result['loss_policy'] not in ('anchor','responsive'):raise ValueError('Invalid loss_policy')
@@ -124,6 +133,13 @@ class Experiments:
 
     def start(self, data):
         config=configuration(data)
+        coverage_model=None;coverage_sha=None
+        if config['mission_policy']!='direct':
+            try:from .coverage_planner import load_policy
+            except ImportError:from coverage_planner import load_policy
+            coverage_model,coverage_sha=load_policy(config['policy_model'])
+            if abs(config['q_safe_dbm']-coverage_model['configuration']['q_dbm'])>1e-6:
+                raise ValueError('Mission threshold must match the policy training threshold')
         state=self.session.state()
         if state['robot_status']!='running' or state['scenario']['rx']['mode']!='husky':
             raise ValueError('Run Husky with mounted Rx and wait for a current world pose')
@@ -182,6 +198,8 @@ class Experiments:
                 'preparation':getattr(self.session,'preparation',{}),
                 'shadow_preflight':preflight,
                 'solver_runtime':{'drjit_merge_functions':True,'isolation':'process-per-scene'},
+                'coverage_model_sha256':coverage_sha,
+                'coverage_training_versions':coverage_model['versions'] if coverage_model else None,
                 'metrics':{},'reason':None}
             pose=copy.deepcopy(state['robot_pose']); now=pose['sim_time_s']
             self.run={'manifest':meta,'config':config,'scene':copy.deepcopy(state['scenario']),
@@ -190,6 +208,8 @@ class Experiments:
                 'bad_since':None,'good_since':None,'degraded_at':None,'recovered_at':None,'last_recovery_time_s':None,
                 'last_arrival':now,'last_pose_event':-math.inf,'length':0.,'recovery_length':0.,
                 'route_index':0,'route_started':False,'rejected':set(),'replans':0,'return_count':0,
+                'coverage_model':coverage_model,'coverage_visited':[pose['position'][:2]] if coverage_model else [],
+                'coverage_rejected':set(),'coverage_target':None,'coverage_final':False,
                 'signal_bad':None,'signal_accounted_at':now,'outage_s':0.,'outage_current_s':0.,'outage_longest_s':0.,
                 'initial_history_count':len(history),'initial_decision_pending':bool(history),'loss_line_of_sight':None,
                 'navigation':copy.deepcopy(state.get('navigation',{})),'wall_started':time.monotonic(),
@@ -360,7 +380,7 @@ class Experiments:
             return
         self.session.runtime('/nav/cancel',{})
         r.update(route_started=False,good_since=None,bad_since=None,bad_count=0,
-                 target=None,rejected=set(),initial_decision_pending=False)
+                 target=None,rejected=set(),initial_decision_pending=False,coverage_rejected=set())
         self.transition('SURVEY','RSSI restored; replan the original mission waypoint')
 
     def brake_ready(self,r):
@@ -437,6 +457,60 @@ class Experiments:
             self.run['navigation']=self.session.runtime('/nav/goal',{'position':chosen['base']})
             self.run['initial_decision_pending']=False
 
+    def step_coverage_mission(self,generation,r):
+        """Select a causal intermediate goal, and ask Nav2 to validate and execute it."""
+        try:from .coverage_planner import CoverageGraph,decision
+        except ImportError:from coverage_planner import CoverageGraph,decision
+        config=r['config'];status=r['navigation'].get('status')
+        if r['route_started']:
+            if status=='succeeded':
+                if r['coverage_final']:
+                    self.session.runtime('/nav/hold',{})
+                    self.finish('MISSION_COMPLETE','Original mission goal reached');return
+                with self.lock:
+                    if generation!=self.generation or not self.active():return
+                    self.run['coverage_visited'].append(r['coverage_target'])
+                    self.run['coverage_rejected']=set();self.run['route_started']=False
+                r=self.snapshot()[1]
+            elif status in ('failed','cancelled'):
+                if r['coverage_final']:raise ValueError('Final Nav2 waypoint failed')
+                with self.lock:
+                    if generation!=self.generation or not self.active():return
+                    self.run['coverage_rejected'].add(tuple(r['coverage_target']))
+                    self.run['route_started']=False
+                    self.event('waypoint_failed',position=r['coverage_target'],status=status)
+                r=self.snapshot()[1]
+            else:return
+        if not r['observations']:return
+        goal=config['route'][0]
+        if not free(r['scene'],*goal[:2],.56):raise ValueError('Mission goal is inside an obstacle or clearance')
+        antenna,_=antenna_pose(r['scene'],r['pose'])
+        graph=CoverageGraph(r['scene'],config['bounds'],goal,r['coverage_model'],antenna[2])
+        rejected=set(r['coverage_rejected']);deadline=time.monotonic()+30
+        while True:
+            if time.monotonic()>deadline:raise ValueError('Coverage waypoint planning exceeded 30 seconds')
+            selected=decision(graph,config['mission_policy'],r['observations'],r['pose']['position'],r['time'],
+                config['timeout_s']-(r['time']-r['start_time']),r['coverage_visited'],rejected,
+                r['coverage_model']['weights'])
+            point=goal if selected['final'] else selected['position']
+            with self.lock:
+                if generation!=self.generation or not self.active():return
+            try:path=self.session.runtime('/nav/plan',{'position':point,'start':r['pose']['position'][:2]})
+            except (ValueError,TimeoutError):
+                if selected['final']:raise ValueError('Final mission goal is unreachable by Nav2')
+                rejected.add(tuple(point));continue
+            with self.lock:
+                if generation!=self.generation or not self.active():return
+                live=self.run;live.update(route_started=True,coverage_target=list(point[:2]),
+                    coverage_final=selected['final'],coverage_rejected=rejected)
+                live['replans']+=1
+                live['target']={'base':point,**path,'coverage_decision':selected}
+                self.transition('SURVEY','Coverage-aware waypoint selected')
+                self.event('route',target={'base':point,**path},coverage_decision=selected,
+                           mission_policy=config['mission_policy'],model_version=live['model_version'])
+                live['navigation']=self.session.runtime('/nav/goal',{'position':point})
+            return
+
     def step(self):
         snapshot=self.snapshot()
         if snapshot is None: return
@@ -455,7 +529,7 @@ class Experiments:
                 if r['mode'] in ('TELEOP','SURVEY','RECOVERY') and latest.get('robot_pose') and math.dist(
                         r['pose']['position'][:2],latest['robot_pose']['position'][:2])>config['max_sample_travel_m']:
                     raise ValueError('Motion exceeded the distance allowed without a fresh radio sample')
-            self.responsive_monitor(generation)
+            if config['recovery_enabled']:self.responsive_monitor(generation)
             snapshot=self.snapshot()
             if snapshot is None:return
             generation,r=snapshot
@@ -479,7 +553,7 @@ class Experiments:
             with self.lock:
                 if generation!=self.generation or not self.active(): return
                 live=self.run
-                for row in ([] if responsive else r['observations'][r['consumed']:]):
+                for row in ([] if responsive or not config['recovery_enabled'] else r['observations'][r['consumed']:]):
                     signal=row.get('monitor_rssi_dbm',row['rssi_dbm']); t=row['available_at_sim_time_s']
                     if live['mode'] in ('TELEOP','SURVEY'):
                         bad=signal is None or signal<config['q_safe_dbm']-config['hysteresis_db']
@@ -526,6 +600,8 @@ class Experiments:
                     if r['target']: self.run['rejected'].add(tuple(r['target']['base'][:2]))
                 self.choose(generation,self.snapshot()[1])
         elif config['route'] and r['mode'] in ('TELEOP','SURVEY'):
+            if config['mission_policy']!='direct':
+                self.step_coverage_mission(generation,r);return
             index=r['route_index']
             if r['route_started'] and r['navigation'].get('status')=='failed': raise ValueError('Survey Nav2 route failed')
             if r['route_started'] and r['navigation'].get('status')=='succeeded':

@@ -1,0 +1,205 @@
+{
+  "format_version": 1,
+  "algorithm": "cross_entropy_linear_waypoint_policy",
+  "weights": [
+    1.8647324870966724,
+    0.19392650087891597,
+    -1.0714117133874554,
+    -0.5523887611078765,
+    0.425561373079577,
+    -1.1538712716729518,
+    -0.5037567456600114,
+    -0.2578593753060785,
+    -0.24763554053917547,
+    0.8790836981402339
+  ],
+  "selected_generation": 3,
+  "seed": 137,
+  "population": 12,
+  "generations": 6,
+  "configuration": {
+    "start": [
+      4.0,
+      -5.0
+    ],
+    "goal": [
+      -3.0,
+      5.0
+    ],
+    "height_m": 0.83228,
+    "clearance_m": 0.5,
+    "q_dbm": -47.0,
+    "step_s": 2.0,
+    "max_steps": 45,
+    "gpr_noise_db": 8.0,
+    "beta": 0.5,
+    "radio_cost": 0.7,
+    "reward_goal": 50.0,
+    "reward_fail": -20.0,
+    "reward_progress": 1.0,
+    "reward_step": -1.0,
+    "reward_no_link": -2.0,
+    "reward_revisit": -0.05,
+    "history_cap": 30
+  },
+  "splits": {
+    "train": [
+      "coverage01-a",
+      "coverage01-b",
+      "coverage02-a",
+      "coverage02-b",
+      "coverage03-a",
+      "coverage03-b",
+      "coverage04-a",
+      "coverage04-b",
+      "coverage05-a",
+      "coverage05-b",
+      "coverage06-a",
+      "coverage06-b",
+      "coverage07-a",
+      "coverage07-b",
+      "coverage08-a",
+      "coverage08-b"
+    ],
+    "validation": [
+      "coverage09-a",
+      "coverage09-b",
+      "coverage10-a",
+      "coverage10-b"
+    ],
+    "test": [
+      "coverage11-a",
+      "coverage11-b",
+      "coverage12-a",
+      "coverage12-b"
+    ]
+  },
+  "cases": [
+    {
+      "id": "passages",
+      "start": [
+        7.0,
+        -6.0
+      ],
+      "goal": [
+        -2.0,
+        6.0
+      ]
+    },
+    {
+      "id": "short-gap",
+      "start": [
+        -7.0,
+        4.0
+      ],
+      "goal": [
+        -1.0,
+        5.0
+      ]
+    },
+    {
+      "id": "south-route",
+      "start": [
+        4.0,
+        -5.0
+      ],
+      "goal": [
+        -3.0,
+        5.0
+      ]
+    },
+    {
+      "id": "shadow-goal",
+      "start": [
+        5.0,
+        -5.0
+      ],
+      "goal": [
+        4.0,
+        3.0
+      ]
+    }
+  ],
+  "validation_mean_reward": 42.5,
+  "training_log": [
+    {
+      "generation": 0,
+      "train_reward": 41.8125,
+      "validation_reward": 42.25
+    },
+    {
+      "generation": 1,
+      "train_reward": 41.6875,
+      "validation_reward": 42.375
+    },
+    {
+      "generation": 2,
+      "train_reward": 41.65625,
+      "validation_reward": 42.0
+    },
+    {
+      "generation": 3,
+      "train_reward": 42.03125,
+      "validation_reward": 42.5
+    },
+    {
+      "generation": 4,
+      "train_reward": 42.09375,
+      "validation_reward": 40.875
+    },
+    {
+      "generation": 5,
+      "train_reward": 42.09375,
+      "validation_reward": 41.25
+    }
+  ],
+  "python": "3.12.14",
+  "versions": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0"
+  },
+  "source_sha256": {
+    "scripts/grid_mission_study.py": "6d3f5df1152f501e575bb540e310e09e36e7f8110b2f9a43acd140b3eb86a96f",
+    "scripts/audit_radio_routes.py": "f46747816d7b023798709d09aca01f3fe5dd1585007fd623d163078a84ec0376",
+    "app/radio_maps.py": "ea1b311ed7d52ed457fad51534725058a236309f91a88658a7a01250d8a616ea",
+    "app/navigation.py": "41ea08a15fd55701d67a0b44864ad15d153d19c5ccd929a94a86f24a7a05f0b7",
+    "app/scenario.py": "6df340e25888d72eff0c09404ff4f999f029b24fd76d2d900c2902847e009b0a",
+    "app/datasets.py": "f40d6bb647ada12dca85da45aab922681cb0cb5ebaf21ef7cdb53ffec45f4916"
+  },
+  "trainer_sha256": "e03a5c0cc3563be1b7f6cd3cd581bc2c1e9d0910b48960f851a51ca4db3e9f89",
+  "references": {
+    "coverage01-a": "e60e0888298949dbabe695ce7c6c01ab0062f057ee29233ec56d9d9fefacd7ec",
+    "coverage01-b": "2fffcb86f5b12404953fe26cfc0149586515c2ce578e718dc9b4a92f68b67871",
+    "coverage02-a": "b92f518aa40bde04c21935cd30df2569d6401f4ac963082eb4e3a391d734fd07",
+    "coverage02-b": "ddf6a3568a1a7034f35b5a78ad34e9f3a3a55b2b318e80b62fa8bb4efe6d6491",
+    "coverage03-a": "d34aad350ccd4c8a7c7df77112ac781452c2d920801da5427dcac4b47480063c",
+    "coverage03-b": "7790cee44eb7e55b4805ab6e940af514bb79f9148bd8c61a091256ab3e88646f",
+    "coverage04-a": "93abd8ab9e188865ca1d00f095680f4fed6d718fdbbb45eb58c1ee475152045c",
+    "coverage04-b": "b3131df42b797707c1d96443345ee0e1334289d6c652fe07f636aa672fd8cc11",
+    "coverage05-a": "2bd50c2ed15de994f1f52153b6207264335314bd593a5fd6bd334a11040cdf1e",
+    "coverage05-b": "ad440da1ca3cda504938138ecdae2d0c536412d467e871dabfd8710b60a27107",
+    "coverage06-a": "caf5010ee7e9dd90d0c0103fd9d0fae498d50657b0b5f89b2f349d2fa106ac26",
+    "coverage06-b": "3c44534a24e9c6f58a80ab71726bb49703eb562a736f2e9b53f2d123a4a604a1",
+    "coverage07-a": "ad0485d9ea1cfcd226a2f0307200eef6af0e4f1390e184e9b1ae1bf9fe499be1",
+    "coverage07-b": "d246fd7eab285464938bc81653b6239df02c767190a7bf3784470ead201c3d3e",
+    "coverage08-a": "07245208c7312fbe8d18c25c4edc67fb64c968232eb84bba7c548dcaf5a14d61",
+    "coverage08-b": "02d8d5decf917c56e14c20c58683e3367087b075b7571f6b9f31b14b0a9531ff",
+    "coverage09-a": "5dbc428d0d7e0b9e09c1908cebacecef5d4e824f2e74724785f4e6c77b34237c",
+    "coverage09-b": "8ecaf655b200489f30748b0659fdb9d3efb56f6f10107de6c6de677d1cad90ba",
+    "coverage10-a": "665f60222949e3c04d5e06e19808ea9cbbc1986a669e2a38fc5460cec869a821",
+    "coverage10-b": "889427dd1675ceae5306ced63d9a89ac47b11dc2ccd3893712954738d05bfd2c"
+  },
+  "training_geometry_sha256": [
+    "0af637aa55c9030dacf7f57f6dffde449461b3737760305c8e5551aa26536551",
+    "2256445d1760144f97678ff732ab1e584526368e7e9f52bba03c3c66c909c9d6",
+    "43e562f3349bcb808a5f2637d092eecd68828de45669e7c6d39b95fcb1603b54",
+    "64662198e73588ffefbda1c3f5b602ea4da5c692692b946db4e71fb7395ce3b3",
+    "838324e2c184dd18297d9b499d4d6bae3d1433baa8dca5f0d906e26ff766981c",
+    "8e39c17f5bd0b82c3203a42644aad8bba824fa9d3467c3c04d5c5390f22f304b",
+    "9b0c6362512e586dc7daa7d70e7b25eaadd37191e503a8094db9b4a7003da67e",
+    "eca4ead4e0904aad37abb05d599f59ad167fa514263b8d32592713182ce331f7",
+    "edc7a4b4c307b3d334f52933d3d1ea32502a0e96ba5060257fc4d02be5887bb9",
+    "fa3dee03195216979cd90879de5f0b0db93f28904c752e6ac242a4116a92a3d4"
+  ]
+}

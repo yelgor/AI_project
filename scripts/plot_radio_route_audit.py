@@ -46,9 +46,9 @@ def main():
         profile.plot(np.arange(len(values))*audit['grid_step_m'], values, style, color=color, lw=2, label=label)
     for pt, label in [(audit['start_xy_m'], 'Старт'), (audit['goal_xy_m'], 'Ціль')]:
         ax.scatter(*pt, color='black', s=80, zorder=5); ax.annotate(label, pt, xytext=(5,7), textcoords='offset points', weight='bold')
-    ax.set(xlabel='X, м', ylabel='Y, м', title='Записана сітка Sionna: shadow-a', aspect='equal')
+    ax.set(xlabel='X, м', ylabel='Y, м', title='Записана сітка Sionna: '+audit['field'], aspect='equal')
     ax.grid(alpha=.2); ax.legend(loc='lower left')
-    profile.axhline(audit['threshold_dbm'], color='red', lw=1, label='Поріг −47 dBm')
+    profile.axhline(audit['threshold_dbm'], color='red', lw=1, label=f'Поріг {audit["threshold_dbm"]:g} dBm')
     profile.set(xlabel='Довжина на ґратці, м', ylabel='RSSI, dBm', title='Лише значення у вузлах сітки')
     profile.grid(alpha=.3); profile.legend(); fig.suptitle('Офлайн-перевірка сценарію: еталон не доступний агенту')
     args.output.parent.mkdir(parents=True, exist_ok=True)

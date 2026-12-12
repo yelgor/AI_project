@@ -174,6 +174,65 @@ class ExperimentTests(unittest.TestCase):
         self.assertEqual(self.exp.state()['status'],'MISSION_COMPLETE')
         self.assertEqual(self.exp.state()['metrics']['return_count'],0)
 
+    def test_coverage_policies_select_nav2_waypoints_and_finish_goal(self):
+        for policy in ('gpr_cost','learned'):
+            with self.subTest(policy=policy):
+                meta=self.exp.start({'method':'B1','route':[[3,0]],'continue_mission':True,
+                    'mission_policy':policy,'bounds':[-4,-4,5,4],'q_safe_dbm':-47})
+                self.observation(0,0,-35)
+                self.assertTrue(self.exp.run['route_started'])
+                self.assertFalse(self.exp.run['coverage_final'])
+                for t in range(1,20):
+                    target=self.exp.run['coverage_target']
+                    pose={'position':[target[0],target[1],.13],'quaternion_xyzw':[0,0,0,1],'sim_time_s':t}
+                    self.session.current=pose;self.exp.pose(pose,{'ready':True,'status':'succeeded'})
+                    self.exp.observe({'source':'husky','scene_revision':'test','sim_time_s':t,
+                        'position_m':[target[0],target[1],.83],'rssi_dbm':-35,'robot_pose':pose})
+                    self.exp.step()
+                    if not self.exp.active():break
+                self.assertEqual(self.exp.state()['status'],'MISSION_COMPLETE')
+                replay=self.exp.replay(meta['experiment_id'])
+                decisions=[e for e in replay['timeline'] if e['kind']=='route' and e.get('mission_policy')==policy]
+                self.assertGreater(len(decisions),1)
+                self.assertEqual(decisions[-1]['target']['base'],[3.,0.])
+                self.assertTrue(replay['manifest']['coverage_model_sha256'])
+                self.exp.clear_session();self.session.current={'position':[0,0,.13],
+                    'quaternion_xyzw':[0,0,0,1],'sim_time_s':0.}
+
+    def test_coverage_policy_requires_matching_training_threshold(self):
+        with self.assertRaisesRegex(ValueError,'threshold'):
+            self.exp.start({'route':[[3,0]],'continue_mission':True,'mission_policy':'learned'})
+
+    def test_coverage_policy_retries_an_unreachable_waypoint(self):
+        self.exp.start({'method':'B1','route':[[3,0]],'continue_mission':True,
+            'mission_policy':'learned','bounds':[-4,-4,5,4],'q_safe_dbm':-47})
+        original=self.session.runtime;attempts=[]
+        def nav(route,data):
+            if route=='/nav/plan':
+                attempts.append(data['position'])
+                if len(attempts)==1:raise ValueError('unreachable')
+            return original(route,data)
+        with patch.object(self.session,'runtime',side_effect=nav):self.observation(0,0,-35)
+        self.assertGreaterEqual(len(attempts),2)
+        self.assertNotEqual(attempts[0],attempts[1])
+        self.assertEqual(self.exp.state()['mode'],'SURVEY')
+
+    def test_coverage_policy_rejects_external_model_path(self):
+        with self.assertRaisesRegex(ValueError,'inside research'):
+            self.exp.start({'route':[[3,0]],'continue_mission':True,'mission_policy':'learned',
+                'q_safe_dbm':-47,'policy_model':'/tmp/unknown-model.json'})
+
+    def test_mission_can_record_outage_without_reactive_return(self):
+        self.responsive(route=[[3,0]],continue_mission=True,recovery_enabled=False)
+        self.responsive_sample(0,-35)
+        self.responsive_sample(.25,-49)
+        self.responsive_sample(.75,-51)
+        self.assertEqual(self.exp.state()['mode'],'SURVEY')
+        self.assertEqual(self.exp.run['return_count'],0)
+        self.assertFalse(any(route=='/nav/hold' for route,_ in self.session.calls))
+        self.exp.finish('CANCELLED','Test completed')
+        self.assertAlmostEqual(self.exp.state()['metrics']['outage_s'],.5)
+
     def test_configuration_rejects_invalid_and_large_grid(self):
         for data in ({'bounds':[1,1,0,0]},{'beta':float('nan')},{'bounds':[-100,-100,100,100],'grid_step_m':.3}):
             with self.assertRaises(ValueError):configuration(data)

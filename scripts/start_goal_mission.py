@@ -14,12 +14,16 @@ def main():
     p.add_argument('--beta',type=float,default=0.)
     p.add_argument('--threshold',type=float,default=-47.)
     p.add_argument('--timeout',type=float,default=180.)
+    p.add_argument('--mission-policy',choices=('direct','gpr_cost','learned'),default='direct')
+    p.add_argument('--model',default='research/coverage-study/model.json')
+    p.add_argument('--no-recovery',action='store_true',help='Keep navigating during weak RSSI; stale-data safety checks remain')
     args=p.parse_args()
     config={'route':[args.goal],'bounds':args.bounds,'continue_mission':True,'method':args.method,
             'beta':args.beta,'q_safe_dbm':args.threshold,'timeout_s':args.timeout,
             'loss_policy':'responsive','monitor_window_s':.5,'stale_s':1.5,'hysteresis_db':1.,
             'degraded_s':.5,'stable_s':1.,'max_sample_travel_m':.5,'require_shadow_loss':False,
             'shadow_goal':None,'grid_step_m':1.5,'save_cir':False,'label':'goal-mission'}
+    config.update(mission_policy=args.mission_policy,policy_model=args.model,recovery_enabled=not args.no_recovery)
     result=API(args.url).call('/api/experiments/start',config)
     print(json.dumps(result,indent=2,ensure_ascii=False))
     print('Перегляд: '+args.url.rstrip('/')+'/experiments.html')
