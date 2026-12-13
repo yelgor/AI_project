@@ -7,7 +7,7 @@ import './style.css';
 
 const app=document.querySelector('#app');
 app.innerHTML=`
-<header><div class="brand">RADIO<span> LAB</span></div><div class="sub">КОНСТРУКТОР ЕКСПЕРИМЕНТІВ<br>Gazebo · Sionna RT · Clearpath</div><div class="actions"><a href="/experiments.html" style="align-self:center;color:#244e3c;font-size:12px">Експерименти / Replay</a><button id="load">Відкрити JSON</button><button id="save">Зберегти сценарій</button><button id="apply" class="primary">Застосувати сцену</button></div></header>
+<header><div class="brand">RADIO<span> LAB</span></div><div class="sub">КОНСТРУКТОР ЕКСПЕРИМЕНТІВ<br>Gazebo · Sionna RT · Clearpath</div><div class="actions"><a href="/exploration.html" style="align-self:center;color:#244e3c;font-size:12px">Невідомий цех</a><a href="/experiments.html" style="align-self:center;color:#244e3c;font-size:12px">Експерименти / Replay</a><button id="load">Відкрити JSON</button><button id="save">Зберегти сценарій</button><button id="apply" class="primary">Застосувати сцену</button></div></header>
 <div class="layout">
 <aside class="sidebar"><p class="eyebrow">01 / Середовище</p><input id="name" class="title-input" aria-label="Назва сценарію"><div class="statusline"><span id="revision" class="pill">Завантаження…</span><span id="dirty" class="pill dirty" hidden>Є зміни</span></div>
 <h3>Почати з прикладу</h3><div class="row"><button data-preset="empty">Порожньо</button><button data-preset="room">Кімната</button><button data-preset="corridor">Коридор</button></div>

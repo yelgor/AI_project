@@ -1,0 +1,1745 @@
+{
+  "version": 2,
+  "name": "Foundry-83",
+  "objects": [
+    {
+      "id": "floor",
+      "material": "concrete",
+      "size": [
+        35.0,
+        30.0,
+        0.2
+      ],
+      "center": [
+        14.0,
+        11.0,
+        -0.1
+      ],
+      "label": "floor",
+      "yaw_rad": 0.0,
+      "thickness_m": 0.2
+    },
+    {
+      "id": "bay-1",
+      "material": "concrete",
+      "center": [
+        14.0,
+        -2.5,
+        1.75
+      ],
+      "size": [
+        33.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-1",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-2",
+      "material": "concrete",
+      "center": [
+        14.0,
+        25.0,
+        1.75
+      ],
+      "size": [
+        33.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-2",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-3",
+      "material": "concrete",
+      "center": [
+        -2.5,
+        11.25,
+        1.75
+      ],
+      "size": [
+        0.5,
+        27.0,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-3",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-4",
+      "material": "concrete",
+      "center": [
+        30.5,
+        11.25,
+        1.75
+      ],
+      "size": [
+        0.5,
+        27.0,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-4",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-5",
+      "material": "brick",
+      "center": [
+        14.0,
+        -2.0,
+        1.75
+      ],
+      "size": [
+        0.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-5",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-6",
+      "material": "metal",
+      "center": [
+        14.0,
+        2.0,
+        1.75
+      ],
+      "size": [
+        0.5,
+        1.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-6",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-7",
+      "material": "concrete",
+      "center": [
+        14.75,
+        8.5,
+        1.75
+      ],
+      "size": [
+        2.0,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-7",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-8",
+      "material": "concrete",
+      "center": [
+        19.0,
+        8.5,
+        1.75
+      ],
+      "size": [
+        0.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-8",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-9",
+      "material": "concrete",
+      "center": [
+        9.5,
+        14.0,
+        1.75
+      ],
+      "size": [
+        2.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-9",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-10",
+      "material": "brick",
+      "center": [
+        13.5,
+        14.0,
+        1.75
+      ],
+      "size": [
+        0.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-10",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-11",
+      "material": "concrete",
+      "center": [
+        19.5,
+        9.0,
+        1.75
+      ],
+      "size": [
+        0.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-11",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-12",
+      "material": "metal",
+      "center": [
+        19.5,
+        12.5,
+        1.75
+      ],
+      "size": [
+        0.5,
+        2.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-12",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-13",
+      "material": "metal",
+      "center": [
+        14.5,
+        19.5,
+        1.75
+      ],
+      "size": [
+        1.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-13",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-14",
+      "material": "concrete",
+      "center": [
+        18.5,
+        19.5,
+        1.75
+      ],
+      "size": [
+        1.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-14",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-15",
+      "material": "brick",
+      "center": [
+        -1.0,
+        19.5,
+        1.75
+      ],
+      "size": [
+        2.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-15",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-16",
+      "material": "brick",
+      "center": [
+        2.5,
+        19.5,
+        1.75
+      ],
+      "size": [
+        0.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-16",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-17",
+      "material": "metal",
+      "center": [
+        8.5,
+        14.75,
+        1.75
+      ],
+      "size": [
+        0.5,
+        1.0,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-17",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-18",
+      "material": "brick",
+      "center": [
+        8.5,
+        18.5,
+        1.75
+      ],
+      "size": [
+        0.5,
+        1.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-18",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-19",
+      "material": "metal",
+      "center": [
+        25.0,
+        3.0,
+        1.75
+      ],
+      "size": [
+        0.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-19",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-20",
+      "material": "brick",
+      "center": [
+        29.0,
+        3.0,
+        1.75
+      ],
+      "size": [
+        2.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-20",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-21",
+      "material": "concrete",
+      "center": [
+        25.0,
+        9.25,
+        1.75
+      ],
+      "size": [
+        0.5,
+        1.0,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-21",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-22",
+      "material": "metal",
+      "center": [
+        25.0,
+        13.25,
+        1.75
+      ],
+      "size": [
+        0.5,
+        1.0,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-22",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-23",
+      "material": "brick",
+      "center": [
+        -1.75,
+        14.0,
+        1.75
+      ],
+      "size": [
+        1.0,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-23",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-24",
+      "material": "metal",
+      "center": [
+        2.25,
+        14.0,
+        1.75
+      ],
+      "size": [
+        1.0,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-24",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-25",
+      "material": "brick",
+      "center": [
+        25.5,
+        8.5,
+        1.75
+      ],
+      "size": [
+        1.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-25",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-26",
+      "material": "brick",
+      "center": [
+        29.25,
+        8.5,
+        1.75
+      ],
+      "size": [
+        2.0,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-26",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-27",
+      "material": "metal",
+      "center": [
+        8.5,
+        20.5,
+        1.75
+      ],
+      "size": [
+        0.5,
+        1.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-27",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-28",
+      "material": "metal",
+      "center": [
+        8.5,
+        24.5,
+        1.75
+      ],
+      "size": [
+        0.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-28",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-29",
+      "material": "brick",
+      "center": [
+        25.0,
+        19.5,
+        1.75
+      ],
+      "size": [
+        0.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-29",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-30",
+      "material": "concrete",
+      "center": [
+        28.75,
+        19.5,
+        1.75
+      ],
+      "size": [
+        3.0,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-30",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-31",
+      "material": "brick",
+      "center": [
+        8.75,
+        8.5,
+        1.75
+      ],
+      "size": [
+        1.0,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-31",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-32",
+      "material": "concrete",
+      "center": [
+        13.0,
+        8.5,
+        1.75
+      ],
+      "size": [
+        1.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-32",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-33",
+      "material": "brick",
+      "center": [
+        3.0,
+        15.5,
+        1.75
+      ],
+      "size": [
+        0.5,
+        2.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-33",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-34",
+      "material": "brick",
+      "center": [
+        3.0,
+        19.0,
+        1.75
+      ],
+      "size": [
+        0.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-34",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-35",
+      "material": "metal",
+      "center": [
+        19.5,
+        14.5,
+        1.75
+      ],
+      "size": [
+        0.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-35",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-36",
+      "material": "brick",
+      "center": [
+        19.5,
+        18.5,
+        1.75
+      ],
+      "size": [
+        0.5,
+        1.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-36",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-37",
+      "material": "brick",
+      "center": [
+        8.5,
+        19.5,
+        1.75
+      ],
+      "size": [
+        0.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-37",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-38",
+      "material": "metal",
+      "center": [
+        12.75,
+        19.5,
+        1.75
+      ],
+      "size": [
+        2.0,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-38",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-39",
+      "material": "metal",
+      "center": [
+        3.0,
+        22.25,
+        1.75
+      ],
+      "size": [
+        0.5,
+        5.0,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-39",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-40",
+      "material": "concrete",
+      "center": [
+        25.0,
+        20.75,
+        1.75
+      ],
+      "size": [
+        0.5,
+        2.0,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-40",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-41",
+      "material": "brick",
+      "center": [
+        25.0,
+        24.5,
+        1.75
+      ],
+      "size": [
+        0.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-41",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-42",
+      "material": "brick",
+      "center": [
+        3.0,
+        -1.25,
+        1.75
+      ],
+      "size": [
+        0.5,
+        2.0,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-42",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-43",
+      "material": "concrete",
+      "center": [
+        3.0,
+        2.5,
+        1.75
+      ],
+      "size": [
+        0.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-43",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-44",
+      "material": "concrete",
+      "center": [
+        -2.0,
+        3.0,
+        1.75
+      ],
+      "size": [
+        0.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-44",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-45",
+      "material": "metal",
+      "center": [
+        1.5,
+        3.0,
+        1.75
+      ],
+      "size": [
+        2.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-45",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-46",
+      "material": "metal",
+      "center": [
+        3.5,
+        19.5,
+        1.75
+      ],
+      "size": [
+        1.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-46",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-47",
+      "material": "metal",
+      "center": [
+        7.25,
+        19.5,
+        1.75
+      ],
+      "size": [
+        2.0,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-47",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-48",
+      "material": "concrete",
+      "center": [
+        3.25,
+        8.5,
+        1.75
+      ],
+      "size": [
+        1.0,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-48",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-49",
+      "material": "brick",
+      "center": [
+        7.5,
+        8.5,
+        1.75
+      ],
+      "size": [
+        1.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-49",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-50",
+      "material": "brick",
+      "center": [
+        15.25,
+        3.0,
+        1.75
+      ],
+      "size": [
+        3.0,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-50",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-51",
+      "material": "concrete",
+      "center": [
+        19.0,
+        3.0,
+        1.75
+      ],
+      "size": [
+        0.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-51",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-52",
+      "material": "metal",
+      "center": [
+        25.0,
+        14.0,
+        1.75
+      ],
+      "size": [
+        0.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-52",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-53",
+      "material": "metal",
+      "center": [
+        29.25,
+        14.0,
+        1.75
+      ],
+      "size": [
+        2.0,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-53",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-54",
+      "material": "brick",
+      "center": [
+        20.0,
+        8.5,
+        1.75
+      ],
+      "size": [
+        1.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-54",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-55",
+      "material": "brick",
+      "center": [
+        23.75,
+        8.5,
+        1.75
+      ],
+      "size": [
+        2.0,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-55",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-56",
+      "material": "concrete",
+      "center": [
+        19.5,
+        20.0,
+        1.75
+      ],
+      "size": [
+        0.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-56",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-57",
+      "material": "metal",
+      "center": [
+        19.5,
+        24.0,
+        1.75
+      ],
+      "size": [
+        0.5,
+        1.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-57",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-58",
+      "material": "brick",
+      "center": [
+        14.0,
+        3.75,
+        1.75
+      ],
+      "size": [
+        0.5,
+        1.0,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-58",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-59",
+      "material": "brick",
+      "center": [
+        14.0,
+        7.5,
+        1.75
+      ],
+      "size": [
+        0.5,
+        1.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-59",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-60",
+      "material": "concrete",
+      "center": [
+        19.5,
+        -1.5,
+        1.75
+      ],
+      "size": [
+        0.5,
+        1.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-60",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-61",
+      "material": "concrete",
+      "center": [
+        19.5,
+        2.0,
+        1.75
+      ],
+      "size": [
+        0.5,
+        1.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-61",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-62",
+      "material": "brick",
+      "center": [
+        3.75,
+        14.0,
+        1.75
+      ],
+      "size": [
+        2.0,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-62",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-63",
+      "material": "metal",
+      "center": [
+        8.0,
+        14.0,
+        1.75
+      ],
+      "size": [
+        0.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-63",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-64",
+      "material": "brick",
+      "center": [
+        19.5,
+        3.5,
+        1.75
+      ],
+      "size": [
+        0.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-64",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-65",
+      "material": "metal",
+      "center": [
+        19.5,
+        7.0,
+        1.75
+      ],
+      "size": [
+        0.5,
+        2.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-65",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-66",
+      "material": "metal",
+      "center": [
+        14.0,
+        16.75,
+        1.75
+      ],
+      "size": [
+        0.5,
+        5.0,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-66",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-67",
+      "material": "metal",
+      "center": [
+        3.0,
+        11.25,
+        1.75
+      ],
+      "size": [
+        0.5,
+        5.0,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-67",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-68",
+      "material": "concrete",
+      "center": [
+        20.25,
+        3.0,
+        1.75
+      ],
+      "size": [
+        2.0,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-68",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-69",
+      "material": "metal",
+      "center": [
+        24.5,
+        3.0,
+        1.75
+      ],
+      "size": [
+        0.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-69",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-70",
+      "material": "metal",
+      "center": [
+        14.0,
+        9.5,
+        1.75
+      ],
+      "size": [
+        0.5,
+        1.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-70",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-71",
+      "material": "metal",
+      "center": [
+        14.0,
+        13.0,
+        1.75
+      ],
+      "size": [
+        0.5,
+        1.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-71",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-72",
+      "material": "metal",
+      "center": [
+        22.0,
+        19.5,
+        1.75
+      ],
+      "size": [
+        5.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-72",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-73",
+      "material": "brick",
+      "center": [
+        14.0,
+        20.5,
+        1.75
+      ],
+      "size": [
+        0.5,
+        1.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-73",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-74",
+      "material": "brick",
+      "center": [
+        14.0,
+        24.5,
+        1.75
+      ],
+      "size": [
+        0.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-74",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-75",
+      "material": "concrete",
+      "center": [
+        25.0,
+        5.75,
+        1.75
+      ],
+      "size": [
+        0.5,
+        5.0,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-75",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-76",
+      "material": "concrete",
+      "center": [
+        3.0,
+        3.75,
+        1.75
+      ],
+      "size": [
+        0.5,
+        1.0,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-76",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-77",
+      "material": "brick",
+      "center": [
+        3.0,
+        7.5,
+        1.75
+      ],
+      "size": [
+        0.5,
+        1.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-77",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-78",
+      "material": "brick",
+      "center": [
+        0.25,
+        8.5,
+        1.75
+      ],
+      "size": [
+        5.0,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-78",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-79",
+      "material": "concrete",
+      "center": [
+        8.5,
+        5.75,
+        1.75
+      ],
+      "size": [
+        0.5,
+        5.0,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-79",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-80",
+      "material": "concrete",
+      "center": [
+        25.0,
+        15.25,
+        1.75
+      ],
+      "size": [
+        0.5,
+        2.0,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-80",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-81",
+      "material": "brick",
+      "center": [
+        25.0,
+        19.0,
+        1.75
+      ],
+      "size": [
+        0.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-81",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-82",
+      "material": "metal",
+      "center": [
+        5.5,
+        3.0,
+        1.75
+      ],
+      "size": [
+        5.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-82",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-83",
+      "material": "concrete",
+      "center": [
+        8.5,
+        0.25,
+        1.75
+      ],
+      "size": [
+        0.5,
+        5.0,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-83",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-84",
+      "material": "brick",
+      "center": [
+        8.5,
+        9.75,
+        1.75
+      ],
+      "size": [
+        0.5,
+        2.0,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-84",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-85",
+      "material": "concrete",
+      "center": [
+        8.5,
+        13.5,
+        1.75
+      ],
+      "size": [
+        0.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-85",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-86",
+      "material": "metal",
+      "center": [
+        25.0,
+        -2.0,
+        1.75
+      ],
+      "size": [
+        0.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-86",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-87",
+      "material": "metal",
+      "center": [
+        25.0,
+        2.0,
+        1.75
+      ],
+      "size": [
+        0.5,
+        1.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-87",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-88",
+      "material": "concrete",
+      "center": [
+        11.0,
+        3.0,
+        1.75
+      ],
+      "size": [
+        5.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-88",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-89",
+      "material": "concrete",
+      "center": [
+        16.5,
+        14.0,
+        1.75
+      ],
+      "size": [
+        5.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-89",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-90",
+      "material": "brick",
+      "center": [
+        19.5,
+        14.0,
+        1.75
+      ],
+      "size": [
+        0.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-90",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-91",
+      "material": "brick",
+      "center": [
+        23.5,
+        14.0,
+        1.75
+      ],
+      "size": [
+        2.5,
+        0.5,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-91",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-92",
+      "material": "metal",
+      "center": [
+        5.75,
+        22.25,
+        1.75
+      ],
+      "size": [
+        2.0,
+        1.0,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-92",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-93",
+      "material": "metal",
+      "center": [
+        22.25,
+        22.25,
+        1.75
+      ],
+      "size": [
+        1.0,
+        2.0,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-93",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-94",
+      "material": "metal",
+      "center": [
+        27.75,
+        11.25,
+        1.75
+      ],
+      "size": [
+        2.0,
+        1.0,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-94",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-95",
+      "material": "metal",
+      "center": [
+        0.25,
+        16.75,
+        1.75
+      ],
+      "size": [
+        1.0,
+        2.0,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-95",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-96",
+      "material": "metal",
+      "center": [
+        5.75,
+        0.25,
+        1.75
+      ],
+      "size": [
+        2.0,
+        1.0,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-96",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-97",
+      "material": "metal",
+      "center": [
+        0.25,
+        5.75,
+        1.75
+      ],
+      "size": [
+        1.0,
+        2.0,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-97",
+      "yaw_rad": 0.0
+    },
+    {
+      "id": "bay-98",
+      "material": "metal",
+      "center": [
+        11.25,
+        16.75,
+        1.75
+      ],
+      "size": [
+        2.0,
+        1.0,
+        3.5
+      ],
+      "thickness_m": 0.2,
+      "label": "bay-98",
+      "yaw_rad": 0.0
+    }
+  ],
+  "tx": {
+    "position": [
+      0.0,
+      0.0,
+      2.25
+    ],
+    "orientation_rad": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "rx": {
+    "mode": "husky",
+    "mount_position": [
+      0.0,
+      0.0,
+      0.75
+    ],
+    "position": [
+      -3.0,
+      0.0,
+      1.0
+    ],
+    "orientation_rad": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mount_orientation_rad": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "robot": {
+    "position": [
+      0.0,
+      0.0,
+      0.3
+    ],
+    "yaw_rad": 0.0
+  },
+  "radio": {
+    "tx_power_dbm": 20.0,
+    "solver": {
+      "seed": 42,
+      "max_depth": 4,
+      "samples_per_src": 12000,
+      "max_num_paths_per_src": 12000
+    },
+    "frequency_hz": 2400000000.0,
+    "bandwidth_hz": 20000000.0,
+    "noise_figure_db": 5.0,
+    "period_s": 1.0
+  }
+}
