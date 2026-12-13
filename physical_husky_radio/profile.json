@@ -1,0 +1,15 @@
+{
+  "joy_topic": "/operator/joy",
+  "odom_topic": "/a200_0000/platform/odom/filtered",
+  "mux_input": "/a200_0000/operator/cmd_vel",
+  "mux_node": "/a200_0000/twist_mux",
+  "wifi_interface": "wlan0",
+  "linear_axis": 1,
+  "angular_axis": 0,
+  "hold_button": 9,
+  "stop_button": 1,
+  "deadzone": 0.12,
+  "max_linear_mps": 0.2,
+  "max_angular_radps": 0.35,
+  "timeout_s": 0.25
+}
