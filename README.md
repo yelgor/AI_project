@@ -9,6 +9,15 @@ Frontend — Three.js; власного розв'язувача радіохви
 та окремо **[весь наявний функціонал, API й обмеження](docs/FEATURE_CATALOG.md)**.
 **[Розбір критеріїв захисту: 5 + 5 + 5, прогрес, внески та наступний план](docs/DEFENSE_CRITERIA.md)**.
 
+## Невідомий цех · прогноз втрати зв’язку
+
+[Інтерактивне порівняння](frontend/public/exploration.html) · [Відео](research/exploration/comparison.mp4) · [Сценарії, метрики та запуск](docs/UNKNOWN_EXPLORATION.md) · [Пульт фізичного Husky](physical_husky_radio/README.md)
+
+Три невідомі цехи по 30 секцій, дев’ять сіткових прогонів на полях Sionna RT.
+Завантажте HTML через Download raw file або відкрийте /exploration.html у фронтенді.
+Для демонстрації виберіть цех 41 та «Показати обхід». Режим Gazebo зі SLAM запускається окремо.
+Пульт працює в режимі моніторингу за замовчуванням. Фізичні випробування ще потрібні.
+
 ## Запуск
 
 Linux x86_64, Python 3.12/venv + LLVM/libatomic, Node.js 20.19+ або 22.12+,
