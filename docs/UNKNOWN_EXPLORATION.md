@@ -1,6 +1,6 @@
 # Husky A200 обстежує невідомий цех
 
-[Автономний Radio Lab](../frontend/public/exploration.html) · [Відео](../research/exploration/comparison.mp4) · [120 результатів у CSV](../research/exploration/limits.csv) · [Метрики для 20 с](../research/exploration/metrics.json) · [Комплект пульта](../physical_husky_radio/README.md)
+[Автономний Radio Lab](../frontend/public/exploration.html) · [Відео Full HD](videos/16-exploration.mp4) · [120 результатів у CSV](../research/exploration/limits.csv) · [Метрики для 20 с](../research/exploration/metrics.json) · [Комплект пульта](../physical_husky_radio/README.md)
 
 **Завдання оператора** — за 10 хвилин відкрити якомога більше вільної площі та повернутися до точки доступу. Весь час із RSSI нижче −75 dBm, включно з поверненням, має вкластися у вибраний ліміт. Вважаємо відкритою клітинку, яку лідар хоча б раз побачив вільною. Робот може оглянути приміщення з дверей і продовжити рух уздовж проходу.
 
