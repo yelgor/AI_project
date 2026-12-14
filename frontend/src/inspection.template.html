@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Radio Lab · Інспекція Husky</title>
+  <style>__CSS__</style>
+</head>
+<body>
+<header>
+ <div class="brand">RADIO<span> LAB</span></div><div class="sub">HUSKY · ІНСПЕКЦІЯ</div>
+ <nav id="tabs"><button data-mode="tasks" class="active">Інспекція</button><button data-mode="relays">Ретранслятори</button><button data-mode="motion">Динаміка</button><button data-mode="network">Передача даних</button><button data-mode="energy">Енергія</button><button data-mode="results">Порівняння</button><a href="/exploration.html">Цех</a><a href="/">Конструктор</a></nav>
+</header>
+<div class="lab-layout">
+ <aside class="mission-panel">
+   <p class="eyebrow">Сценарій</p><h2 id="title">Інспекція обладнання</h2>
+   <p class="hint" id="intro">Завантажуємо записи…</p>
+   <label>Середовище<select id="scene"><option value="41">Цех №41</option><option value="101">Цех №101</option></select></label>
+   <label>Перешкоди<select id="dynamic"><option value="1">Рухомі · ворота й техніка</option><option value="0">Статичний цех</option></select></label>
+   <label>Ретранслятори<select id="policy"><option value="off">Без ретрансляторів</option><option value="distance">За відстанню</option><option value="reactive">За падінням RSSI</option><option value="predictive" selected>За прогнозом GPR</option></select></label>
+   <label>Доступна енергія · запас на об’їзд<select id="power"><option value="32-12">32 Вт·год · 12 с</option><option value="9-42">9 Вт·год · 42 с</option><option value="9-12">9 Вт·год · 12 с</option></select></label>
+   <button class="primary launch" id="play">Відтворити</button>
+   <button class="orange launch" id="demo">Показати епізод</button>
+   <div class="section"><div class="eyebrow" id="subtitle">Перебіг місії</div><div id="facts"></div></div>
+   <details id="delivery"><summary>Звіти по кожній мітці</summary><div id="receipts"></div></details>
+   <div class="section"><div class="eyebrow">Події запису</div><div id="events"></div></div>
+ </aside>
+ <main class="mission-main">
+  <div class="viewer">
+   <div id="viewport"></div>
+   <div class="view-toolbar">
+    <button id="fit">Весь світ</button><button id="close">Husky крупно</button><button id="top">Зверху</button>
+    <label><input id="walls" type="checkbox" checked> Усі стіни</label>
+    <label><input id="signal" type="checkbox"> Виміряний RSSI</label>
+    <button id="full">На весь екран</button>
+   </div>
+   <div class="source-badge" id="source">СІТКОВА СИМУЛЯЦІЯ</div>
+   <div id="legend"></div>
+   <div class="hud" id="hud"></div>
+  </div>
+  <section id="network" hidden>
+   <div class="eyebrow">Передача карти · останній отриманий стан</div>
+   <div class="duo">
+    <article><h2>Карта Husky</h2><canvas id="onboard"></canvas><p id="local-stat"></p></article>
+    <article><h2>Карта оператора</h2><canvas id="remote"></canvas><p id="remote-stat"></p></article>
+   </div>
+   <div class="hud" id="link-hud"></div>
+   <p class="hint">Карти показують лише виявлені клітинки. Після відновлення каналу робот спершу передає звіти, потім накопичені оновлення карти. Якість відео показує частку отриманих пакетів модельного потоку.</p>
+  </section>
+  <section id="results" hidden>
+    <p class="eyebrow">Підсумки завершених симуляцій</p><h2 id="resultTitle"></h2>
+    <div class="tablebox"><table><thead><tr><th>Метод</th><th>Огляд</th><th>Вчасно</th><th>Вузли</th><th>Слабкий RSSI, с</th><th>Вік карти, с · макс.</th><th>Залишок, Вт·год</th><th>База</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <h2>Запас енергії на об’їзд</h2><div id="profiles"></div>
+    <p class="hint">Поріг слабкого сигналу −75 dBm. Звіт зараховується вчасним за доставки в межах 30 с після сканування. Максимальний вік карти рахуємо з першого прийнятого оновлення. При зміні методу робот може обрати інший маршрут.</p>
+    <button id="csv">Завантажити всі 48 результатів · CSV</button>
+  </section>
+  <div class="experiment-status">
+   <div class="replay-controls"><button id="zero">На початок</button><input type="range" id="scrub" min="0" step=".001" aria-label="Час"><span id="clock"></span><select id="speed" aria-label="Швидкість"><option>1×</option><option>4×</option><option selected>10×</option><option>25×</option></select><button id="end">Фініш</button></div>
+   <div id="phase-track"><span>Пошук</span><span>Під’їзд</span><span>Сканування</span><span>Повернення</span><span>Завершення</span></div>
+   <h2 id="msg"></h2><p id="note"></p>
+   <canvas id="chart"></canvas>
+  </div>
+ </main>
+</div>
+<!-- __LICENSE__ -->
+<script type="application/octet-stream" id="data">__DATA__</script>
+<script>__JS__</script>
+</body></html>

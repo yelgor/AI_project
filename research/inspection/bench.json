@@ -1,0 +1,50 @@
+[
+  {
+    "t": 3.013,
+    "hold": 1,
+    "speed": 0.0,
+    "samples": 34
+  },
+  {
+    "t": 3.514,
+    "hold": 0,
+    "speed": 0.0,
+    "samples": 10
+  },
+  {
+    "t": 4.117,
+    "hold": 1,
+    "speed": 0.2,
+    "samples": 10
+  },
+  {
+    "t": 4.738,
+    "hold": null,
+    "speed": 0.0,
+    "samples": 13
+  },
+  {
+    "t": 5.246,
+    "hold": 1,
+    "speed": 0.0,
+    "samples": 10
+  },
+  {
+    "t": 5.786,
+    "hold": 0,
+    "speed": 0.0,
+    "samples": 10
+  },
+  {
+    "t": 6.387,
+    "hold": 1,
+    "speed": 0.2,
+    "samples": 12
+  },
+  {
+    "t": 6.918,
+    "hold": 0,
+    "speed": 0.0,
+    "samples": 10
+  }
+]

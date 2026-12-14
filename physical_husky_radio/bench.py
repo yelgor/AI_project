@@ -1,5 +1,7 @@
 """Loopback check only. Private, localhost-only domain with a mock mux and no hardware."""
 
+import argparse
+import json
 import os
 import subprocess
 import sys
@@ -9,6 +11,12 @@ from pathlib import Path
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--trace", type=Path, help="Save the observed loopback commands as JSON"
+    )
+    args = parser.parse_args()
+    log = []
     os.environ.update(ROS_AUTOMATIC_DISCOVERY_RANGE="LOCALHOST", ROS_DOMAIN_ID="91")
     import rclpy
     from geometry_msgs.msg import TwistStamped
@@ -43,6 +51,8 @@ def main():
             ]
         )
 
+        start = time.monotonic()
+
         def phase(seconds, hold):
             samples.clear()
             end = time.monotonic() + seconds
@@ -57,17 +67,32 @@ def main():
                 time.sleep(0.025)
             if not samples:
                 raise RuntimeError("No commands from receiver")
+            log.append(
+                dict(
+                    t=round(time.monotonic() - start, 3),
+                    hold=hold,
+                    speed=samples[-1],
+                    samples=len(samples),
+                )
+            )
             return samples[-1]
 
         try:
-            assert phase(3.0, 1) == 0.0
-            assert phase(0.5, 0) == 0.0
-            assert abs(phase(0.6, 1) - 0.2) < 1e-6
-            assert phase(0.6, None) == 0.0
-            assert phase(0.5, 1) == 0.0
-            assert phase(0.5, 0) == 0.0
-            assert abs(phase(0.6, 1) - 0.2) < 1e-6
-            assert phase(0.5, 0) == 0.0
+            for seconds, hold, expected in [
+                (3.0, 1, 0.0),
+                (0.5, 0, 0.0),
+                (0.6, 1, 0.2),
+                (0.6, None, 0.0),
+                (0.5, 1, 0.0),
+                (0.5, 0, 0.0),
+                (0.6, 1, 0.2),
+                (0.5, 0, 0.0),
+            ]:
+                observed = phase(seconds, hold)
+                if abs(observed - expected) >= 1e-6:
+                    raise RuntimeError(f"Expected {expected} m/s, received {observed}")
+            if args.trace:
+                args.trace.write_text(json.dumps(log, indent=2) + "\n")
             print(
                 "PASS: locked, release, hold, timeout, reconnect interlock, rearm, release"
             )

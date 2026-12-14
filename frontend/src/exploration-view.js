@@ -183,6 +183,7 @@ export class ReplayView {
     const key=[run.policy,s.i,layer,all].join('/');
     if(key!==this.last) {
       map(this.canvas,scene,run,s,layer,all,!v);
+      this.decorate?.(this.canvas,s);
       this.last=key;
       if(!v)return;
       this.texture.needsUpdate=true;

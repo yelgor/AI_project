@@ -135,7 +135,7 @@ class Campaigns:
                 env=dict(os.environ,RADIO_POOL_WORKER=str(index+1),RADIO_LAB_RUNTIME=str(runtime),
                     RADIO_EXPERIMENT_LIBRARY=str(self.session.root),
                     OMP_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1',MKL_NUM_THREADS='1',
-                    HUSKY_URL=f'http://husky:{8801+index}',RADIO_THREADS=str(max(1,int(os.environ.get('RADIO_BATCH_THREADS','1')))))
+                    HUSKY_URL=f'http://{os.environ.get("HUSKY_WORKER_HOST","husky")}:{8801+index}',RADIO_THREADS=str(max(1,int(os.environ.get('RADIO_BATCH_THREADS','1')))))
                 log=open(runtime/'backend.log','ab');logs.append(log)
                 process=subprocess.Popen([sys.executable,str(ROOT/'app/builder.py'),'--host','0.0.0.0',
                     '--port',str(8101+index),'--runtime',str(runtime)],stdout=log,stderr=subprocess.STDOUT,

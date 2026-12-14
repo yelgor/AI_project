@@ -23,7 +23,7 @@ class RuntimePool:
                 directory=self.runtime/'workers'/str(index);directory.mkdir(parents=True,exist_ok=True)
                 env=dict(os.environ,RADIO_POOL_WORKER=str(index+1),RADIO_LAB_RUNTIME=str(directory),
                     RUNTIME_PORT=str(8801+index),ROS_DOMAIN_ID=str(50+index),ROS_LOCALHOST_ONLY='1',
-                    GZ_PARTITION=f'radio-lab-worker-{index}',RADIO_URL=f'http://radio:{8101+index}',
+                    GZ_PARTITION=f'radio-lab-worker-{index}',RADIO_URL=f'http://{os.environ.get("RADIO_WORKER_HOST","radio")}:{8101+index}',
                     CLEARPATH_SETUP_PATH=f'/tmp/clearpath-worker-{index}',
                     ROS_LOG_DIR=f'/tmp/ros-worker-{index}',GZ_HOMEDIR=f'/tmp/gz-worker-{index}')
                 log=open(directory/'runtime.log','ab')
