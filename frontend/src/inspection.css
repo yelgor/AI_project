@@ -46,3 +46,12 @@ td button{padding:5px;background:transparent;border:none}
 #delivery{font-size:12px;margin:10px 0}#delivery summary{cursor:pointer;font-weight:600}
 @media(max-width:720px){#delivery{grid-column:1/-1;margin:0;font-size:11px}#tabs{width:100%}}
 @media(min-width:721px) and (max-height:1000px){#network{padding:14px 20px}#network canvas{max-height:36vh}#network article{padding:9px 13px}#network .hint{margin-top:7px;font-size:12px}}
+#effect{background:#eef4e8;border:1px solid #ccdbc4;border-radius:8px;padding:10px;margin:12px 0}
+#impact>div{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-size:12px;margin:5px 0}
+#impact small{display:block;font-size:11px;line-height:1.4;color:#436451}
+#jump{display:flex;gap:4px;margin-top:9px}#jump button{padding:7px 5px;flex:1;font-size:11px}
+#field-scale{position:absolute;bottom:102px;right:16px;background:#fcfef4ee;border:1px solid #cddfc5;padding:8px 11px;border-radius:6px;font-size:11px;color:#2c5241;pointer-events:none}
+#field-scale i{display:inline-block;vertical-align:middle;width:92px;height:7px;border-radius:4px;margin:0 8px;background:linear-gradient(90deg,#de7561,#f5d16a,#79c88a)}
+#field-scale.loss i{transform:rotate(180deg)}
+#relief{font-weight:650;color:#214d39}
+@media(max-width:780px){#field-scale{font-size:10px;bottom:106px;right:7px}#field-scale i{width:48px}.view-toolbar #relief{max-width:155px}#effect{margin:0}}

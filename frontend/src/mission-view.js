@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {STLLoader} from 'three/addons/loaders/STLLoader.js';
 import {ColladaLoader} from 'three/addons/loaders/ColladaLoader.js';
-import {signalSurface} from './signal-surface.js';
+import {signalHeight,signalSurface} from './signal-surface.js';
 
 export class MissionView{
  constructor(element){
@@ -28,7 +28,7 @@ export class MissionView{
    const hit=ray.intersectObject(this.surfaceMesh)[0];this.tip.hidden=!hit;if(!hit)return;
    const samples=this.surfaceMesh.userData.samples.slice(hit.faceIndex*3,hit.faceIndex*3+3);
    const cell=samples.reduce((a,b)=>Math.hypot(a.position_m[0]-hit.point.x,a.position_m[1]-hit.point.y)<Math.hypot(b.position_m[0]-hit.point.x,b.position_m[1]-hit.point.y)?a:b);
-   this.tip.textContent=`RSSI ${cell.mean_dbm.toFixed(1)} dBm · X ${cell.position_m[0].toFixed(1)} / Y ${cell.position_m[1].toFixed(1)} m · антена Z ${cell.position_m[2].toFixed(2)} m`;
+   this.tip.textContent=`${this.surfaceMesh.userData.loss?'Втрати':'RSSI'} ${cell.mean_dbm.toFixed(1)} ${this.surfaceMesh.userData.loss?'dB':'dBm'} · X ${cell.position_m[0].toFixed(1)} / Y ${cell.position_m[1].toFixed(1)} m · антена Z ${cell.position_m[2].toFixed(2)} m`;
   });this.renderer.domElement.addEventListener('pointerleave',()=>{this.tip.hidden=true;});
   const grid=new THREE.GridHelper(40,40,0x91a58d,0xcbd6c6);grid.rotation.x=Math.PI/2;grid.position.z=.005;this.scene.add(grid);
   this.dirty=true;this.orbit.addEventListener('change',()=>{this.dirty=true;});
@@ -69,7 +69,7 @@ export class MissionView{
   for(const obj of this.scenario.objects){if(obj.center[2]+obj.size[2]/2<=.01)continue;box.expandByPoint(new THREE.Vector3(obj.center[0]-obj.size[0]/2,obj.center[1]-obj.size[1]/2,0));box.expandByPoint(new THREE.Vector3(obj.center[0]+obj.size[0]/2,obj.center[1]+obj.size[1]/2,obj.size[2]));}
   box.expandByPoint(new THREE.Vector3(...this.scenario.tx.position));box.expandByPoint(new THREE.Vector3(...this.scenario.robot.position));
   if(this.surfaceMesh)box.expandByObject(this.surfaceMesh);
-  if(box.isEmpty()){box.min.set(-5,-5,0);box.max.set(5,5,3);}const center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());const d=Math.max(7,size.x,size.y)*1.3;
+  if(box.isEmpty()){box.min.set(-5,-5,0);box.max.set(5,5,3);}const center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());const d=Math.max(7,size.x/Math.min(1,this.camera.aspect),size.y,size.z*1.4)*1.3;
   this.orbit.target.copy(center);this.camera.position.copy(center).add(top?new THREE.Vector3(0,-.001,d*1.65):new THREE.Vector3(d*.8,-d,d));this.orbit.update();
  }
  setPose(pose){if(!pose)return;this.dirty=true;this.robot.position.fromArray(pose.position);this.robot.quaternion.fromArray(pose.quaternion_xyzw);
@@ -92,10 +92,24 @@ export class MissionView{
   if((layer==='height'||layer==='reference-height')&&heat?.cells?.length){
    const surface=signalSurface(heat.cells,step,this.surfaceAmplitude,this.scenario?.objects||[],this.surfaceRange);
    if(surface.triangles){const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(surface.positions,3));geometry.setAttribute('color',new THREE.Float32BufferAttribute(surface.colors.flatMap(t=>new THREE.Color().setHSL(t*.34,.65,.52).toArray()),3));
-    this.surfaceMesh=new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.62,depthWrite:false,side:THREE.DoubleSide}));this.surfaceMesh.userData.samples=surface.samples;this.overlay.add(this.surfaceMesh);
-    const wire=new THREE.WireframeGeometry(geometry);this.overlay.add(new THREE.LineSegments(wire,new THREE.LineBasicMaterial({color:0x284e3f,transparent:true,opacity:.1,depthWrite:false})));
+    this.surfaceMesh=new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.8,depthWrite:false,side:THREE.DoubleSide}));this.surfaceMesh.userData.samples=surface.samples;this.overlay.add(this.surfaceMesh);
+    const wire=new THREE.WireframeGeometry(geometry);this.overlay.add(new THREE.LineSegments(wire,new THREE.LineBasicMaterial({color:0x284e3f,transparent:true,opacity:.26,depthWrite:false})));
     this.surfaceStats={triangles:surface.triangles,minimum_height:Math.min(...surface.positions.filter((v,i)=>i%3===2)),maximum_height:Math.max(...surface.positions.filter((v,i)=>i%3===2)),antenna_z_m:surface.antenna_z_m,source:layer==='reference-height'?'reference':'prediction',observation_count:heat.observation_count,range_dbm:this.surfaceRange,amplitude:this.surfaceAmplitude};
     if(!hadSurface)this.fit();
+   }else{
+    // A one-row reference grid cannot form a triangle. Show samples at
+    // their physical XY without connecting across walls or missing points.
+    const z=heat.cells.find(c=>Number.isFinite(c.mean_dbm))?.position_m[2];
+    const points=heat.cells.filter(c=>Number.isFinite(c.mean_dbm)&&Math.abs(c.position_m[2]-z)<.01);
+    if(points.length){
+      const pins=new THREE.InstancedMesh(new THREE.CylinderGeometry(.12,.12,1,8).rotateX(Math.PI/2),new THREE.MeshBasicMaterial(),points.length);
+      points.forEach((c,i)=>{
+        const h=signalHeight(c.mean_dbm,this.surfaceAmplitude,this.surfaceRange);
+        pins.setMatrixAt(i,new THREE.Matrix4().makeScale(1,1,h).setPosition(c.position_m[0],c.position_m[1],h/2));
+        pins.setColorAt(i,new THREE.Color().setHSL(.34*h/this.surfaceAmplitude,.72,.42));
+      });
+      this.overlay.add(pins);
+    }
    }
   }else if(layer!=='observations'&&heat?.cells?.length){const cells=heat.cells.filter(c=>c.mean_dbm!==null&&(layer!=='std'||c.std_db!=null));const mesh=new THREE.InstancedMesh(new THREE.PlaneGeometry(step*.95,step*.95),new THREE.MeshBasicMaterial({transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide}),cells.length);
    const matrix=new THREE.Matrix4();for(let i=0;i<cells.length;i++){const c=cells[i];matrix.makeTranslation(c.position_m[0],c.position_m[1],.025);mesh.setMatrixAt(i,matrix);const value=layer==='std'?c.std_db:layer==='lower'?c.lower_dbm:c.mean_dbm;const t=Math.max(0,Math.min(1,layer==='std'?(value??0)/30:((value??-110)+100)/80));mesh.setColorAt(i,new THREE.Color().setHSL((layer==='std'?1-t:t)*.34,.65,.52));}this.overlay.add(mesh);}

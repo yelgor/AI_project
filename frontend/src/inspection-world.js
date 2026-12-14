@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import {ReplayView,map} from './exploration-view.js';
 
+import {directField,displayFrame} from './inspection-field.js';
+
 const colors={door:'#c8623f',truck:'#b77c16',crate:'#88674d'};
 export function loadFrames(scene,run){
   const grid=new Int8Array(scene.w*scene.h).fill(-1);
@@ -60,7 +62,8 @@ export class InspectionWorld{
     this.view=new ReplayView(element);
     this.view.decorate=(canvas,s)=>stamp(canvas,this.scene,this.run,s.i,this.all,this.signal);
   }
-  load(scene,run){
+  load(scene,run,radio,forecast){
+    this.radio=radio;this.forecast=forecast;this.key=null;this.index=-1;
     this.scene=scene;this.run=run;this.replay=loadFrames(scene,run);
     this.view.change(scene);
     if(!this.view.v)return;
@@ -102,11 +105,17 @@ export class InspectionWorld{
     map(canvas,this.scene,this.replay,{i,f:this.replay.frames[i],ended:true,h:this.replay.history[i]},'free',false);
     stamp(canvas,this.scene,this.run,i,false,false);
   }
-  render(i,t,all,signal){
+  render(i,t,all,signal,layer){
     const view=this.view,run=this.replay,s=this.run.frames[i];
     if(this.signal!==signal)view.last=null;
     this.all=all;this.signal=signal;
-    view.render(run,{i,f:run.frames[i],ended:i===run.frames.length-1,h:run.history[i]},t,'free',all);
+    const key=i+'/'+layer;
+    if(this.key!==key){
+      if(this.index!==i)this.field=directField(this.radio,s);
+      this.index=i;this.key=key;view.last=null;
+      this.frame=displayFrame(run.frames[i],this.field,layer,this.forecast[i]);
+    }
+    view.render(run,{i,f:this.frame,ended:i===run.frames.length-1,h:run.history[i]},t,layer==='free'?'free':'height',all);
     if(!view.v)return;
     const xy=j=>[(j%this.scene.w-5)/2,(Math.floor(j/this.scene.w)-5)/2];
     const assets=this.assets;

@@ -8,7 +8,7 @@
 <body>
 <header>
  <div class="brand">RADIO<span> LAB</span></div><div class="sub">HUSKY · ІНСПЕКЦІЯ</div>
- <nav id="tabs"><button data-mode="tasks" class="active">Інспекція</button><button data-mode="relays">Ретранслятори</button><button data-mode="motion">Динаміка</button><button data-mode="network">Передача даних</button><button data-mode="energy">Енергія</button><button data-mode="results">Порівняння</button><a href="/exploration.html">Цех</a><a href="/">Конструктор</a></nav>
+ <nav id="tabs"><button data-mode="tasks" class="active">Інспекція</button><button data-mode="relays">Ретранслятори</button><button data-mode="motion">Динаміка</button><button data-mode="network">Передача даних</button><button data-mode="energy">Енергія</button><button data-mode="results">Порівняння</button><a href="/exploration.html">Цех</a><a href="/experiments.html">Експерименти</a><a href="/">Конструктор</a></nav>
 </header>
 <div class="lab-layout">
  <aside class="mission-panel">
@@ -18,6 +18,11 @@
    <label>Перешкоди<select id="dynamic"><option value="1">Рухомі · ворота й техніка</option><option value="0">Статичний цех</option></select></label>
    <label>Ретранслятори<select id="policy"><option value="off">Без ретрансляторів</option><option value="distance">За відстанню</option><option value="reactive">За падінням RSSI</option><option value="predictive" selected>За прогнозом GPR</option></select></label>
    <label>Доступна енергія · запас на об’їзд<select id="power"><option value="32-12">32 Вт·год · 12 с</option><option value="9-42">9 Вт·год · 42 с</option><option value="9-12">9 Вт·год · 12 с</option></select></label>
+   <section id="effect" hidden>
+     <div class="eyebrow">Прямий канал · та сама точка</div>
+     <div id="impact"></div>
+     <div id="jump"><button id="obstruction">Тінь від об’єкта</button><button id="fading">Загасання</button></div>
+   </section>
    <button class="primary launch" id="play">Відтворити</button>
    <button class="orange launch" id="demo">Показати епізод</button>
    <div class="section"><div class="eyebrow" id="subtitle">Перебіг місії</div><div id="facts"></div></div>
@@ -29,12 +34,20 @@
    <div id="viewport"></div>
    <div class="view-toolbar">
     <button id="fit">Весь світ</button><button id="close">Husky крупно</button><button id="top">Зверху</button>
+    <select id="relief" aria-label="Карта висот сигналу">
+      <option value="free">Карта маршруту</option>
+      <option value="prediction">3D · Прогноз GPR</option>
+      <option value="now">3D · Прямий сигнал</option>
+      <option value="clear">3D · Без змін цеху</option>
+      <option value="loss">3D · Втрати від змін</option>
+    </select>
     <label><input id="walls" type="checkbox" checked> Усі стіни</label>
     <label><input id="signal" type="checkbox"> Виміряний RSSI</label>
     <button id="full">На весь екран</button>
    </div>
    <div class="source-badge" id="source">СІТКОВА СИМУЛЯЦІЯ</div>
    <div id="legend"></div>
+   <div id="field-scale" hidden></div>
    <div class="hud" id="hud"></div>
   </div>
   <section id="network" hidden>
@@ -62,6 +75,7 @@
  </main>
 </div>
 <!-- __LICENSE__ -->
+<script type="application/octet-stream" id="fields">__FIELDS__</script>
 <script type="application/octet-stream" id="data">__DATA__</script>
 <script>__JS__</script>
 </body></html>

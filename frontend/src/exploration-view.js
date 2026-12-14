@@ -34,7 +34,7 @@ export function map(canvas,scene,run,s,layer,allWalls,marker=true) {
   });
   const {f,i}=s;
   if(layer!=='truth')f.free.forEach((j,k)=>cell(j,layer==='free'?'#a2d2bc':
-    layer==='risk'?color(f.risk[k]):(layer==='mu'||layer==='height')?rssi(f.mu[k]):color((f.std[k]-5)*100/12)));
+    f.loss?color(f.mu[k]*100/48):layer==='risk'?color(f.risk[k]):(layer==='mu'||layer==='height')?rssi(f.mu[k]):color((f.std[k]-5)*100/12)));
   f.walls.forEach(j=>cell(j,'#61766d'));
   ctx.strokeStyle='#274a3413';ctx.lineWidth=.05;ctx.beginPath();
   for(let x=0;x<w;x+=2){ctx.moveTo(x,0);ctx.lineTo(x,h)}
@@ -64,7 +64,7 @@ export function map(canvas,scene,run,s,layer,allWalls,marker=true) {
 }
 
 // Self-contained A200 silhouette when the constructor's URDF meshes are unavailable.
-function chassis() {
+export function chassis() {
   const robot=new THREE.Group();
   function part(geometry,color,x,y,z){
     const mesh=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color}));
@@ -165,16 +165,16 @@ export class ReplayView {
       mean_dbm:frame.mu[i]
     }));
     // Grid walls leave a missing row or column, so only adjacent visible samples connect.
-    const surface=signalSurface(cells,.5,5,[],[-105,-35]);
+    const surface=signalSurface(cells,.5,frame.loss?8:6,[],frame.loss?[0,48]:[-105,-35]);
     if(!surface.triangles)return;
     const geom=new THREE.BufferGeometry();
     geom.setAttribute('position',new THREE.Float32BufferAttribute(surface.positions,3));
     geom.setAttribute('color',new THREE.Float32BufferAttribute(surface.colors.flatMap(
-      t=>new THREE.Color(color(100*(1-t))).toArray()),3));
+      t=>new THREE.Color(color(100*(frame.loss?t:1-t))).toArray()),3));
     const mesh=new THREE.Mesh(geom,new THREE.MeshBasicMaterial({
       vertexColors:true,transparent:true,opacity:.73,depthWrite:false,side:THREE.DoubleSide
     }));
-    mesh.userData.samples=surface.samples;this.relief.add(mesh);this.v.surfaceMesh=mesh;
+    mesh.userData.samples=surface.samples;mesh.userData.loss=frame.loss;this.relief.add(mesh);this.v.surfaceMesh=mesh;
     this.relief.add(new THREE.LineSegments(new THREE.WireframeGeometry(geom),
       new THREE.LineBasicMaterial({color:0x284e3f,transparent:true,opacity:.16,depthWrite:false})));
   }

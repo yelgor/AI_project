@@ -4,6 +4,7 @@ import argparse
 import base64
 import csv
 import gzip
+import hashlib
 import itertools
 import json
 import os
@@ -16,10 +17,34 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from app.exploration.world import make_world
 from app.inspection.controller import POLICIES
+from app.inspection.fields import layers
 from app.inspection.mission import simulate
 
 OUT = ROOT / "research/inspection"
 FRONT = ROOT / "frontend"
+
+
+def display_data():
+    # Cache derived layers only when every source, including the static fields, matches.
+    from app.exploration.world import OUT as fields
+
+    archive = OUT / "study.json.gz"
+    data = json.loads(gzip.decompress(archive.read_bytes()))
+    digest = hashlib.sha256()
+    for source in [
+        archive,
+        ROOT / "app/inspection/fields.py",
+        ROOT / "app/exploration/planner.py",
+        ROOT / "app/exploration/world.py",
+        *(fields / f"{seed}.npz" for seed in data["scenes"]),
+    ]:
+        digest.update(source.read_bytes())
+    cache = ROOT / ".runtime" / ("inspection-fields-" + digest.hexdigest() + ".gz")
+    if not cache.exists():
+        payload = json.dumps(layers(data), allow_nan=False, separators=(",", ":"))
+        cache.parent.mkdir(exist_ok=True)
+        cache.write_bytes(gzip.compress(payload.encode(), mtime=0))
+    return base64.b64encode(cache.read_bytes()).decode()
 
 
 def build():
@@ -45,6 +70,7 @@ def build():
         (src / "inspection.template.html")
         .read_text()
         .replace("__CSS__", css)
+        .replace("__FIELDS__", display_data())
         .replace("__JS__", js)
         .replace(
             "__DATA__", base64.b64encode((OUT / "study.json.gz").read_bytes()).decode()

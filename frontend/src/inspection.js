@@ -19,7 +19,7 @@ const cues={tasks:['scan','report','found','done'],relays:['relay'],motion:['cha
 const world=new InspectionWorld($('viewport'));
 const viewer=document.querySelector('.viewer');
 const names=['scene','policy','dynamic','power'];
-let data,scene,run,frames,mode='tasks',t=0,end=0,playing=false,raf=0,previous=0,shown=-1;
+let fields,data,scene,run,frames,mode='tasks',t=0,end=0,playing=false,raf=0,previous=0,shown=-1;
 const line=(k,v)=>'<div>'+k+'<b>'+v+'</b></div>';
 const meter=(v,max)=>'<progress max="'+Math.max(.001,max)+'" value="'+Math.max(0,v)+'"></progress>';
 const pair=(a,b)=>'<div><small>'+a+'</small><strong>'+b+'</strong></div>';
@@ -29,7 +29,7 @@ function configure(){
   scene=data.scenes[$('scene').value];
   run=data.runs.find(({summary:s})=>match(s)&&s.policy===$('policy').value&&energyKey(s)===$('power').value);
   frames=run.frames;end=frames.at(-1).t;
-  world.load(scene,run);$('scrub').max=end;
+  world.load(scene,run,fields.direct[scene.seed],fields.forecasts[data.runs.indexOf(run)]);$('scrub').max=end;
   choose(mode,false);
 }
 function comparison(){
@@ -55,7 +55,21 @@ function comparison(){
 }
 
 function choose(next,jump=true){
+  if(jump){
+    $('relief').value=next==='motion'?'now':'free';
+    if(next==='motion')$('walls').checked=true;
+  }
   mode=next;shown=-1;
+  $('effect').hidden=mode!=='motion';
+  if(mode==='motion'){
+    const mask=fields.direct[scene.seed].masks;
+    const obstruction=frames.findIndex(f=>!f.fade&&f.direct> -119.9&&Object.values(f.objects).some(arr=>mask[arr.join(',')].includes(f.pos)));
+    const fade=frames.findIndex(f=>f.fade);
+    $('obstruction').disabled=obstruction<0;
+    $('fading').disabled=fade<0;
+    $('obstruction').onclick=()=>seek(frames[obstruction].t);
+    $('fading').onclick=()=>seek(frames[fade].t);
+  }
   document.querySelectorAll('[data-mode]').forEach(el=>el.classList.toggle('active',el.dataset.mode===mode));
   [$('title').textContent,$('intro').textContent,$('subtitle').textContent]=title[mode];
   $('results').hidden=mode!=='results';$('network').hidden=mode!=='network';
@@ -103,7 +117,7 @@ function facts(f){
   note=f.events.includes('relay')?'Розгорнуто R'+f.relays.length+'. '+(f.gain?'За оцінкою GPR, покриття може покращитися для '+f.gain+' відомих клітинок.':'Перевіряємо зв’язок вузла з базою.'):'Сигнал через ретранслятор обмежений найслабшою ланкою. На графіку зелений показує вибраний канал, помаранчевий — прямий.';break;
  case 'motion':
   box=line('Ворота',f.objects.door?'Зачинено':'Відчинено')+line('Навантажувач',f.objects.truck?'У цеху':'Немає')+line('Контейнер',f.objects.crate?(f.objects.crate[0]%scene.w<16?'Захід':'Схід'):'Немає')+line('Затухання',f.fade+' dB');
-  hud=pair('RSSI',num(f.db)+' dBm')+pair('Зміни карти',frames.slice(0,shown+1).filter(a=>a.events.includes('change')).length)+pair('Шлях',num(f.distance)+' м')+pair('План',Math.max(f.path.length-1,0)+' кр.');
+  hud=pair('Вибраний канал',num(f.db)+' dBm')+pair('Зміни карти',frames.slice(0,shown+1).filter(a=>a.events.includes('change')).length)+pair('Шлях',num(f.distance)+' м')+pair('План',Math.max(f.path.length-1,0)+' кр.');
   note=f.events.includes('change')?'Лідар виявив зміну відомої клітинки. Робот оновлює карту та перевіряє маршрут.':f.fade?'Діє тимчасове додаткове затухання. Старі виміри вибувають з моделі за 45 с.':'Глядач бачить стан цеху. Робот дізнається про перешкоди лише у своєму полі огляду.';break;
  case 'network':
   box=line('Невдалі спроби',num(f.loss,2)+'%')+line('Затримка даних',sec(f.delay))+line('Відеопакети',f.video+'%')+meter(f.video,100)+line('Звітів отримано',n)+line('Доставлено вчасно',f.timely);
@@ -158,13 +172,30 @@ function chart(){
  for(let k=0;k<5;k++)ctx.fillText(Math.round(k*end/4)+' с',x(k*end/4),height-3);
  ctx.fillStyle='#ce703e';ctx.fillRect(x(t),0,3,height-26);
 }
+function impact(f){
+ const d=world.field;
+ const labels={door:'ворота',truck:'навантажувач',crate:'контейнер'};
+ const reason=d.sources.map(name=>labels[name]).join(', ');
+ $('impact').innerHTML=line('Статичне поле',num(d.before)+' dBm')+line('Зі змінами',num(d.direct)+' dBm')+
+   line('Різниця',num(d.difference)+' dB')+line('Тінь від об’єктів',num(d.affected/4,2)+' м²')+
+   '<small>'+(reason?'На промені — '+reason+' ('+d.obstacle+' dB). ':'Промінь до бази вільний від рухомих об’єктів. ')+
+   (f.fade?'Додатково '+f.fade+' dB. ':'')+'Межа −120 dBm.</small>';
+}
 function draw(){
  const i=frames.findLastIndex(f=>f.t<=t+.0001),f=frames[i];
  $('scrub').value=t;$('clock').textContent=num(t)+' / '+sec(end);
  $('play').textContent=playing?'Пауза':t>=end?'Повторити місію':t?'Продовжити':'Відтворити місію';
  if(!viewer.hidden){
-    world.render(i,t,$('walls').checked,$('signal').checked);
-    $('source').textContent='ЗАПИС · ЦЕХ '+scene.seed+' · '+($('walls').checked?'УСІ СТІНИ ДЛЯ ГЛЯДАЧА':'ЛИШЕ ВИМІРЯНА КАРТА');
+    const layer=$('relief').value;
+    world.render(i,t,$('walls').checked,$('signal').checked,layer);
+    const tag={prediction:'ПРОГНОЗ GPR · ВІДОМА ПЛОЩА',now:'ДЛЯ ГЛЯДАЧА · ПРЯМИЙ КАНАЛ',clear:'ДЛЯ ГЛЯДАЧА · СТАТИЧНИЙ ЕТАЛОН',loss:'ДЛЯ ГЛЯДАЧА · ВТРАТИ'};
+    $('source').textContent='ЗАПИС · ЦЕХ '+scene.seed+' · '+(tag[layer]||($('walls').checked?'УСІ СТІНИ ДЛЯ ГЛЯДАЧА':'ЛИШЕ ВИМІРЯНА КАРТА'));
+    if(shown!==i){
+      $('field-scale').hidden=layer==='free';
+      $('field-scale').classList.toggle('loss',layer==='loss');
+      $('field-scale').innerHTML=(world.view.v?'Висота · ':'Колір · ')+(layer==='loss'?'0 <i></i> ≥48 dB':'≤−105 <i></i> ≥−35 dBm');
+      if(mode==='motion')impact(f);
+    }
  }
  if(shown===i)return;
  shown=i;
@@ -185,8 +216,11 @@ function tick(now){
  draw();if(playing)raf=requestAnimationFrame(tick);
 }
 async function init(){
- const bytes=Uint8Array.from(atob($('data').textContent.trim()),c=>c.charCodeAt(0));
- data=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+ async function unpack(id){
+   const bytes=Uint8Array.from(atob($(id).textContent.trim()),c=>c.charCodeAt(0));
+   return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+ }
+ [data,fields]=await Promise.all([unpack('data'),unpack('fields')]);
  for(const id of names)$(id).onchange=()=>{const at=t,done=t===end;configure();seek(done?end:at)};
  for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>choose(b.dataset.mode);
  $('play').onclick=()=>{
@@ -197,7 +231,16 @@ async function init(){
  $('demo').onclick=()=>mode==='results'?choose('tasks'):episode();
  $('zero').onclick=()=>seek(0);$('end').onclick=()=>seek(end);
  $('scrub').oninput=e=>seek(+e.target.value);
- $('walls').onchange=$('signal').onchange=draw;
+ $('signal').onchange=draw;
+ $('walls').onchange=()=>{
+   if(!$('walls').checked&&!['free','prediction'].includes($('relief').value))$('relief').value='prediction';
+   shown=-1;draw();
+ };
+ $('relief').onchange=()=>{
+   if(!['free','prediction'].includes($('relief').value))$('walls').checked=true;
+   shown=-1;draw();
+ };
+ if(!world.view.v)for(const option of $('relief').options)option.text=option.text.replace('3D ·','2D ·');
  for(const id of ['fit','top','close']){
     $(id).hidden=!world.view.v;$(id).onclick=()=>world.view.camera(id);
  }
