@@ -5,7 +5,9 @@ import math
 import numpy as np
 from scipy.ndimage import binary_erosion
 
+from .budget import ReturnBudget
 from .planner import FREE, RES, SPEED, UNKNOWN, WALL, Explorer
+from .vantage import visible_gain
 from .world import BASE, load_world
 
 
@@ -41,17 +43,21 @@ def evaluate(pairs):
     )
 
 
-def simulate(seed, policy, budget=600.0, threshold=-75.0, record=True):
+def simulate(seed, policy, budget=600.0, threshold=-75.0, record=True, weak_limit=None):
+    if weak_limit is not None and (not math.isfinite(weak_limit) or weak_limit < 0):
+        raise ValueError("Expected nonnegative finite weak_limit")
     walls, field = load_world(seed)
     grid = np.full(walls.shape, UNKNOWN, dtype=np.int8)
     traversable = binary_erosion(~walls, np.ones((3, 3)))
     robot = Explorer(policy, BASE, threshold)
+    guard = ReturnBudget(BASE, threshold) if weak_limit is not None else None
+    forced = False
     pos = BASE
     elapsed = outage = longest = weak = length = 0.0
     history, frames, pairs = [], [], []
     assessed = np.zeros(grid.shape, dtype=bool)
     blind = []
-    events = {"avoid": 0, "retreat": 0, "probe": 0}
+    events = {"avoid": 0, "retreat": 0, "probe": 0, "view": 0}
 
     def index(p):
         return int(p[0] * grid.shape[1] + p[1])
@@ -73,7 +79,17 @@ def simulate(seed, policy, budget=600.0, threshold=-75.0, record=True):
     sense()
     status = "timeout"
     while elapsed < budget:
-        action = robot.decide(grid, pos, budget - elapsed)
+        action = robot.decide(grid, pos, budget - elapsed, compare_views=record)
+        if guard:
+            if not forced:
+                guard.refresh(
+                    grid, robot.samples, budget - elapsed, weak_limit - outage
+                )
+            if forced or robot.returning:
+                action.path = guard.path.copy()
+                action.alternative = []
+                action.reason = "reserve" if forced else "home"
+                robot.returning = True
         # Score every newly forecast free location once, including avoided areas.
         eligible = (grid == FREE) & ~assessed
         for point in robot.samples:
@@ -101,6 +117,26 @@ def simulate(seed, policy, budget=600.0, threshold=-75.0, record=True):
                     risk=encode(action.risk, 100),
                 )
             )
+            if policy == "vantage" and action.reason == "view" and action.alternative:
+                paths = [action.path, action.alternative]
+                gains = visible_gain(grid, [path[-1] for path in paths])
+                # Report peak predicted risk over new cells, using actual
+                # threshold outcomes where measurements already exist.
+                frames[-1]["options"] = [
+                    dict(
+                        gain=int(gain),
+                        peak=round(
+                            100
+                            * max(
+                                float(robot.samples[q] < threshold)
+                                if q in robot.samples
+                                else float(action.risk[q])
+                                for q in path[1:]
+                            )
+                        ),
+                    )
+                    for path, gain in zip(paths, gains)
+                ]
         if len(action.path) < 2:
             status = "returned" if robot.returning and pos == BASE else action.reason
             break
@@ -110,7 +146,14 @@ def simulate(seed, policy, budget=600.0, threshold=-75.0, record=True):
         for q in action.path[1:7]:
             step = math.dist(pos, q) * RES
             dt = step / SPEED
-            if elapsed + dt > budget:
+            if guard and not guard.advance(
+                q, robot.samples, budget - elapsed, weak_limit - outage
+            ):
+                if robot.returning:
+                    raise RuntimeError("Lost return reserve")
+                forced = True
+                break
+            if elapsed + dt > budget + 1e-8:
                 break
             assert traversable[q] and grid[q] == FREE
             if q not in robot.samples:
@@ -132,14 +175,17 @@ def simulate(seed, policy, budget=600.0, threshold=-75.0, record=True):
                 and before >= threshold > field[q]
             ):
                 break
-        if elapsed + 1 > budget:
+        if forced and not robot.returning:
+            continue
+        if elapsed + 1 > budget + 1e-8:
             break
-        if budget - elapsed < math.sqrt(2) and step / SPEED > budget - elapsed:
+        if budget - elapsed < math.sqrt(2) and step / SPEED > budget - elapsed + 1e-8:
             break
     if pos == BASE and len(history) > 1:
         status = "returned"
     summary = dict(
         status=status,
+        forced=forced,
         elapsed=round(elapsed, 2),
         outage=round(outage, 2),
         longest=round(longest, 2),

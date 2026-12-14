@@ -1,81 +1,87 @@
 {
   "seconds": 600,
   "threshold": -75,
+  "weak_limit": 20,
   "runs": [
     {
       "seed": 17,
       "policy": "frontier",
       "status": "returned",
-      "elapsed": 513.62,
-      "outage": 348.68,
-      "longest": 193.08,
-      "distance": 256.81,
-      "coverage": 100.0,
-      "connected_area": 233.75,
-      "visited": 424,
+      "forced": true,
+      "elapsed": 116.53,
+      "outage": 19.49,
+      "longest": 15.49,
+      "distance": 58.26,
+      "coverage": 20.36,
+      "connected_area": 103.0,
+      "visited": 57,
       "next_visit": {
-        "n": 423,
-        "precision": 0.885,
-        "recall": 0.986,
-        "brier": 0.076
+        "n": 56,
+        "precision": 0.583,
+        "recall": 0.778,
+        "brier": 0.074
       },
       "prediction": {
-        "n": 3133,
-        "precision": 0.895,
-        "recall": 0.981,
-        "brier": 0.088
+        "n": 637,
+        "precision": 0.767,
+        "recall": 0.903,
+        "brier": 0.108
       },
       "events": {
         "avoid": 0,
         "retreat": 0,
-        "probe": 0
+        "probe": 0,
+        "view": 0
       }
     },
     {
       "seed": 17,
       "policy": "reactive",
       "status": "returned",
-      "elapsed": 398.02,
-      "outage": 37.66,
-      "longest": 1.41,
-      "distance": 199.01,
-      "coverage": 50.13,
-      "connected_area": 233.25,
-      "visited": 282,
+      "forced": true,
+      "elapsed": 225.74,
+      "outage": 20.0,
+      "longest": 1.0,
+      "distance": 112.87,
+      "coverage": 34.24,
+      "connected_area": 187.0,
+      "visited": 119,
       "next_visit": {
-        "n": 281,
-        "precision": 0.362,
-        "recall": 0.806,
-        "brier": 0.158
+        "n": 118,
+        "precision": 0.333,
+        "recall": 0.8,
+        "brier": 0.221
       },
       "prediction": {
-        "n": 1570,
-        "precision": 0.675,
-        "recall": 0.959,
-        "brier": 0.147
+        "n": 1072,
+        "precision": 0.617,
+        "recall": 0.938,
+        "brier": 0.153
       },
       "events": {
         "avoid": 0,
-        "retreat": 36,
-        "probe": 0
+        "retreat": 20,
+        "probe": 0,
+        "view": 0
       }
     },
     {
       "seed": 17,
       "policy": "predictive",
       "status": "returned",
-      "elapsed": 133.94,
+      "forced": false,
+      "elapsed": 144.18,
       "outage": 4.83,
       "longest": 1.41,
-      "distance": 66.97,
+      "distance": 72.09,
       "coverage": 20.55,
       "connected_area": 113.25,
-      "visited": 90,
+      "visited": 72,
       "next_visit": {
-        "n": 89,
+        "n": 71,
         "precision": 0.167,
         "recall": 0.5,
-        "brier": 0.069
+        "brier": 0.086
       },
       "prediction": {
         "n": 643,
@@ -86,83 +92,151 @@
       "events": {
         "avoid": 9,
         "retreat": 4,
-        "probe": 8
+        "probe": 8,
+        "view": 0
+      }
+    },
+    {
+      "seed": 17,
+      "policy": "survey",
+      "status": "returned",
+      "forced": true,
+      "elapsed": 209.36,
+      "outage": 20.0,
+      "longest": 1.0,
+      "distance": 104.68,
+      "coverage": 33.89,
+      "connected_area": 195.0,
+      "visited": 109,
+      "next_visit": {
+        "n": 108,
+        "precision": 0.306,
+        "recall": 0.75,
+        "brier": 0.274
+      },
+      "prediction": {
+        "n": 1061,
+        "precision": 0.579,
+        "recall": 0.94,
+        "brier": 0.161
+      },
+      "events": {
+        "avoid": 0,
+        "retreat": 20,
+        "probe": 0,
+        "view": 32
+      }
+    },
+    {
+      "seed": 17,
+      "policy": "vantage",
+      "status": "returned",
+      "forced": true,
+      "elapsed": 352.55,
+      "outage": 19.24,
+      "longest": 1.41,
+      "distance": 176.28,
+      "coverage": 47.57,
+      "connected_area": 233.0,
+      "visited": 152,
+      "next_visit": {
+        "n": 151,
+        "precision": 0.441,
+        "recall": 0.833,
+        "brier": 0.144
+      },
+      "prediction": {
+        "n": 1490,
+        "precision": 0.628,
+        "recall": 0.962,
+        "brier": 0.161
+      },
+      "events": {
+        "avoid": 0,
+        "retreat": 18,
+        "probe": 0,
+        "view": 52
       }
     },
     {
       "seed": 83,
       "policy": "frontier",
       "status": "returned",
-      "elapsed": 483.42,
-      "outage": 316.34,
-      "longest": 199.81,
-      "distance": 241.71,
-      "coverage": 100.0,
-      "connected_area": 205.75,
-      "visited": 406,
+      "forced": true,
+      "elapsed": 134.18,
+      "outage": 18.41,
+      "longest": 9.0,
+      "distance": 67.09,
+      "coverage": 23.81,
+      "connected_area": 120.75,
+      "visited": 77,
       "next_visit": {
-        "n": 405,
-        "precision": 0.882,
-        "recall": 0.989,
-        "brier": 0.07
+        "n": 76,
+        "precision": 0.643,
+        "recall": 0.9,
+        "brier": 0.065
       },
       "prediction": {
-        "n": 3136,
-        "precision": 0.851,
-        "recall": 0.966,
-        "brier": 0.108
+        "n": 746,
+        "precision": 0.664,
+        "recall": 0.822,
+        "brier": 0.15
       },
       "events": {
         "avoid": 0,
         "retreat": 0,
-        "probe": 0
+        "probe": 0,
+        "view": 0
       }
     },
     {
       "seed": 83,
       "policy": "reactive",
       "status": "returned",
-      "elapsed": 219.98,
-      "outage": 26.66,
-      "longest": 2.83,
-      "distance": 109.99,
-      "coverage": 32.2,
-      "connected_area": 131.5,
-      "visited": 144,
+      "forced": true,
+      "elapsed": 207.64,
+      "outage": 19.83,
+      "longest": 1.41,
+      "distance": 103.82,
+      "coverage": 30.92,
+      "connected_area": 128.5,
+      "visited": 120,
       "next_visit": {
-        "n": 143,
-        "precision": 0.276,
-        "recall": 0.32,
-        "brier": 0.169
+        "n": 119,
+        "precision": 0.269,
+        "recall": 0.368,
+        "brier": 0.163
       },
       "prediction": {
-        "n": 1009,
-        "precision": 0.739,
-        "recall": 0.897,
-        "brier": 0.154
+        "n": 969,
+        "precision": 0.742,
+        "recall": 0.89,
+        "brier": 0.149
       },
       "events": {
         "avoid": 0,
-        "retreat": 23,
-        "probe": 0
+        "retreat": 19,
+        "probe": 0,
+        "view": 0
       }
     },
     {
       "seed": 83,
       "policy": "predictive",
       "status": "returned",
-      "elapsed": 129.01,
+      "forced": false,
+      "elapsed": 140.08,
       "outage": 3.0,
       "longest": 1.0,
-      "distance": 64.51,
+      "distance": 70.04,
       "coverage": 26.2,
       "connected_area": 123.5,
-      "visited": 87,
+      "visited": 79,
       "next_visit": {
-        "n": 86,
+        "n": 78,
         "precision": 0.0,
         "recall": 0.0,
-        "brier": 0.074
+        "brier": 0.081
       },
       "prediction": {
         "n": 821,
@@ -173,83 +247,151 @@
       "events": {
         "avoid": 3,
         "retreat": 3,
-        "probe": 13
+        "probe": 13,
+        "view": 0
+      }
+    },
+    {
+      "seed": 83,
+      "policy": "survey",
+      "status": "returned",
+      "forced": true,
+      "elapsed": 184.08,
+      "outage": 19.83,
+      "longest": 1.41,
+      "distance": 92.04,
+      "coverage": 31.02,
+      "connected_area": 127.25,
+      "visited": 102,
+      "next_visit": {
+        "n": 101,
+        "precision": 0.231,
+        "recall": 0.474,
+        "brier": 0.252
+      },
+      "prediction": {
+        "n": 972,
+        "precision": 0.738,
+        "recall": 0.892,
+        "brier": 0.156
+      },
+      "events": {
+        "avoid": 0,
+        "retreat": 19,
+        "probe": 0,
+        "view": 31
+      }
+    },
+    {
+      "seed": 83,
+      "policy": "vantage",
+      "status": "returned",
+      "forced": false,
+      "elapsed": 328.55,
+      "outage": 19.83,
+      "longest": 1.41,
+      "distance": 164.28,
+      "coverage": 32.23,
+      "connected_area": 131.5,
+      "visited": 116,
+      "next_visit": {
+        "n": 115,
+        "precision": 0.343,
+        "recall": 0.632,
+        "brier": 0.166
+      },
+      "prediction": {
+        "n": 1010,
+        "precision": 0.729,
+        "recall": 0.895,
+        "brier": 0.16
+      },
+      "events": {
+        "avoid": 0,
+        "retreat": 19,
+        "probe": 0,
+        "view": 48
       }
     },
     {
       "seed": 41,
       "policy": "frontier",
       "status": "returned",
-      "elapsed": 451.32,
-      "outage": 231.27,
-      "longest": 126.36,
-      "distance": 225.66,
-      "coverage": 99.97,
-      "connected_area": 338.25,
-      "visited": 365,
+      "forced": true,
+      "elapsed": 204.23,
+      "outage": 18.83,
+      "longest": 16.41,
+      "distance": 102.11,
+      "coverage": 42.32,
+      "connected_area": 258.0,
+      "visited": 110,
       "next_visit": {
-        "n": 364,
-        "precision": 0.797,
-        "recall": 0.963,
-        "brier": 0.106
+        "n": 109,
+        "precision": 0.435,
+        "recall": 1.0,
+        "brier": 0.084
       },
       "prediction": {
-        "n": 3143,
-        "precision": 0.762,
-        "recall": 0.966,
-        "brier": 0.153
+        "n": 1330,
+        "precision": 0.521,
+        "recall": 0.936,
+        "brier": 0.164
       },
       "events": {
         "avoid": 0,
         "retreat": 0,
-        "probe": 0
+        "probe": 0,
+        "view": 0
       }
     },
     {
       "seed": 41,
       "policy": "reactive",
       "status": "returned",
-      "elapsed": 429.92,
-      "outage": 40.24,
+      "forced": true,
+      "elapsed": 311.68,
+      "outage": 19.24,
       "longest": 1.41,
-      "distance": 214.96,
-      "coverage": 63.53,
-      "connected_area": 336.75,
-      "visited": 309,
+      "distance": 155.84,
+      "coverage": 48.43,
+      "connected_area": 283.0,
+      "visited": 165,
       "next_visit": {
-        "n": 308,
-        "precision": 0.29,
-        "recall": 0.692,
-        "brier": 0.171
+        "n": 164,
+        "precision": 0.279,
+        "recall": 0.667,
+        "brier": 0.15
       },
       "prediction": {
-        "n": 1997,
-        "precision": 0.532,
-        "recall": 0.937,
-        "brier": 0.211
+        "n": 1522,
+        "precision": 0.512,
+        "recall": 0.9,
+        "brier": 0.189
       },
       "events": {
         "avoid": 0,
-        "retreat": 39,
-        "probe": 0
+        "retreat": 18,
+        "probe": 0,
+        "view": 0
       }
     },
     {
       "seed": 41,
       "policy": "predictive",
       "status": "returned",
-      "elapsed": 309.92,
+      "forced": false,
+      "elapsed": 314.17,
       "outage": 9.0,
       "longest": 1.0,
-      "distance": 154.96,
+      "distance": 157.08,
       "coverage": 54.44,
       "connected_area": 327.75,
-      "visited": 166,
+      "visited": 160,
       "next_visit": {
-        "n": 165,
+        "n": 159,
         "precision": 0.222,
         "recall": 0.667,
-        "brier": 0.102
+        "brier": 0.105
       },
       "prediction": {
         "n": 1711,
@@ -260,7 +402,535 @@
       "events": {
         "avoid": 26,
         "retreat": 9,
-        "probe": 22
+        "probe": 22,
+        "view": 0
+      }
+    },
+    {
+      "seed": 41,
+      "policy": "survey",
+      "status": "returned",
+      "forced": true,
+      "elapsed": 305.34,
+      "outage": 20.0,
+      "longest": 1.0,
+      "distance": 152.67,
+      "coverage": 54.56,
+      "connected_area": 307.25,
+      "visited": 179,
+      "next_visit": {
+        "n": 178,
+        "precision": 0.263,
+        "recall": 0.75,
+        "brier": 0.19
+      },
+      "prediction": {
+        "n": 1715,
+        "precision": 0.511,
+        "recall": 0.947,
+        "brier": 0.194
+      },
+      "events": {
+        "avoid": 0,
+        "retreat": 20,
+        "probe": 0,
+        "view": 44
+      }
+    },
+    {
+      "seed": 41,
+      "policy": "vantage",
+      "status": "returned",
+      "forced": true,
+      "elapsed": 383.81,
+      "outage": 19.24,
+      "longest": 1.41,
+      "distance": 191.9,
+      "coverage": 60.13,
+      "connected_area": 335.0,
+      "visited": 173,
+      "next_visit": {
+        "n": 172,
+        "precision": 0.268,
+        "recall": 0.611,
+        "brier": 0.157
+      },
+      "prediction": {
+        "n": 1890,
+        "precision": 0.49,
+        "recall": 0.951,
+        "brier": 0.227
+      },
+      "events": {
+        "avoid": 0,
+        "retreat": 18,
+        "probe": 0,
+        "view": 55
+      }
+    },
+    {
+      "seed": 101,
+      "policy": "frontier",
+      "status": "returned",
+      "forced": true,
+      "elapsed": 90.04,
+      "outage": 18.66,
+      "longest": 14.66,
+      "distance": 45.02,
+      "coverage": 21.34,
+      "connected_area": 132.5,
+      "visited": 44,
+      "next_visit": {
+        "n": 43,
+        "precision": 0.875,
+        "recall": 0.778,
+        "brier": 0.081
+      },
+      "prediction": {
+        "n": 668,
+        "precision": 0.495,
+        "recall": 0.784,
+        "brier": 0.155
+      },
+      "events": {
+        "avoid": 0,
+        "retreat": 0,
+        "probe": 0,
+        "view": 0
+      }
+    },
+    {
+      "seed": 101,
+      "policy": "reactive",
+      "status": "returned",
+      "forced": true,
+      "elapsed": 146.04,
+      "outage": 19.41,
+      "longest": 1.41,
+      "distance": 73.02,
+      "coverage": 26.32,
+      "connected_area": 139.75,
+      "visited": 77,
+      "next_visit": {
+        "n": 76,
+        "precision": 0.469,
+        "recall": 0.789,
+        "brier": 0.229
+      },
+      "prediction": {
+        "n": 824,
+        "precision": 0.606,
+        "recall": 0.902,
+        "brier": 0.175
+      },
+      "events": {
+        "avoid": 0,
+        "retreat": 19,
+        "probe": 0,
+        "view": 0
+      }
+    },
+    {
+      "seed": 101,
+      "policy": "predictive",
+      "status": "returned",
+      "forced": false,
+      "elapsed": 290.79,
+      "outage": 7.24,
+      "longest": 1.41,
+      "distance": 145.4,
+      "coverage": 50.11,
+      "connected_area": 261.75,
+      "visited": 152,
+      "next_visit": {
+        "n": 151,
+        "precision": 0.15,
+        "recall": 0.5,
+        "brier": 0.103
+      },
+      "prediction": {
+        "n": 1570,
+        "precision": 0.572,
+        "recall": 0.935,
+        "brier": 0.188
+      },
+      "events": {
+        "avoid": 23,
+        "retreat": 6,
+        "probe": 17,
+        "view": 0
+      }
+    },
+    {
+      "seed": 101,
+      "policy": "survey",
+      "status": "returned",
+      "forced": true,
+      "elapsed": 182.71,
+      "outage": 19.66,
+      "longest": 1.41,
+      "distance": 91.36,
+      "coverage": 42.33,
+      "connected_area": 198.75,
+      "visited": 93,
+      "next_visit": {
+        "n": 92,
+        "precision": 0.359,
+        "recall": 0.778,
+        "brier": 0.198
+      },
+      "prediction": {
+        "n": 1326,
+        "precision": 0.643,
+        "recall": 0.972,
+        "brier": 0.165
+      },
+      "events": {
+        "avoid": 0,
+        "retreat": 18,
+        "probe": 0,
+        "view": 27
+      }
+    },
+    {
+      "seed": 101,
+      "policy": "vantage",
+      "status": "returned",
+      "forced": true,
+      "elapsed": 368.59,
+      "outage": 19.07,
+      "longest": 1.41,
+      "distance": 184.3,
+      "coverage": 51.61,
+      "connected_area": 251.25,
+      "visited": 134,
+      "next_visit": {
+        "n": 133,
+        "precision": 0.255,
+        "recall": 0.706,
+        "brier": 0.192
+      },
+      "prediction": {
+        "n": 1617,
+        "precision": 0.617,
+        "recall": 0.984,
+        "brier": 0.175
+      },
+      "events": {
+        "avoid": 0,
+        "retreat": 17,
+        "probe": 0,
+        "view": 54
+      }
+    },
+    {
+      "seed": 102,
+      "policy": "frontier",
+      "status": "returned",
+      "forced": true,
+      "elapsed": 216.33,
+      "outage": 18.24,
+      "longest": 4.41,
+      "distance": 108.16,
+      "coverage": 41.66,
+      "connected_area": 252.75,
+      "visited": 144,
+      "next_visit": {
+        "n": 143,
+        "precision": 0.147,
+        "recall": 0.455,
+        "brier": 0.152
+      },
+      "prediction": {
+        "n": 1307,
+        "precision": 0.436,
+        "recall": 0.98,
+        "brier": 0.212
+      },
+      "events": {
+        "avoid": 0,
+        "retreat": 0,
+        "probe": 0,
+        "view": 0
+      }
+    },
+    {
+      "seed": 102,
+      "policy": "reactive",
+      "status": "returned",
+      "forced": true,
+      "elapsed": 214.57,
+      "outage": 19.24,
+      "longest": 1.41,
+      "distance": 107.28,
+      "coverage": 39.84,
+      "connected_area": 218.75,
+      "visited": 108,
+      "next_visit": {
+        "n": 107,
+        "precision": 0.318,
+        "recall": 0.778,
+        "brier": 0.201
+      },
+      "prediction": {
+        "n": 1250,
+        "precision": 0.499,
+        "recall": 0.987,
+        "brier": 0.231
+      },
+      "events": {
+        "avoid": 0,
+        "retreat": 18,
+        "probe": 0,
+        "view": 0
+      }
+    },
+    {
+      "seed": 102,
+      "policy": "predictive",
+      "status": "returned",
+      "forced": false,
+      "elapsed": 340.95,
+      "outage": 4.41,
+      "longest": 1.41,
+      "distance": 170.48,
+      "coverage": 48.98,
+      "connected_area": 313.0,
+      "visited": 192,
+      "next_visit": {
+        "n": 191,
+        "precision": 0.118,
+        "recall": 0.5,
+        "brier": 0.066
+      },
+      "prediction": {
+        "n": 1537,
+        "precision": 0.336,
+        "recall": 0.969,
+        "brier": 0.256
+      },
+      "events": {
+        "avoid": 24,
+        "retreat": 4,
+        "probe": 25,
+        "view": 0
+      }
+    },
+    {
+      "seed": 102,
+      "policy": "survey",
+      "status": "returned",
+      "forced": true,
+      "elapsed": 200.57,
+      "outage": 19.83,
+      "longest": 1.41,
+      "distance": 100.28,
+      "coverage": 41.5,
+      "connected_area": 204.5,
+      "visited": 108,
+      "next_visit": {
+        "n": 107,
+        "precision": 0.236,
+        "recall": 0.684,
+        "brier": 0.315
+      },
+      "prediction": {
+        "n": 1302,
+        "precision": 0.537,
+        "recall": 0.971,
+        "brier": 0.239
+      },
+      "events": {
+        "avoid": 0,
+        "retreat": 19,
+        "probe": 0,
+        "view": 32
+      }
+    },
+    {
+      "seed": 102,
+      "policy": "vantage",
+      "status": "returned",
+      "forced": true,
+      "elapsed": 373.34,
+      "outage": 19.66,
+      "longest": 1.41,
+      "distance": 186.67,
+      "coverage": 56.21,
+      "connected_area": 324.25,
+      "visited": 208,
+      "next_visit": {
+        "n": 207,
+        "precision": 0.4,
+        "recall": 0.667,
+        "brier": 0.093
+      },
+      "prediction": {
+        "n": 1764,
+        "precision": 0.436,
+        "recall": 0.989,
+        "brier": 0.252
+      },
+      "events": {
+        "avoid": 0,
+        "retreat": 18,
+        "probe": 0,
+        "view": 57
+      }
+    },
+    {
+      "seed": 103,
+      "policy": "frontier",
+      "status": "returned",
+      "forced": true,
+      "elapsed": 115.94,
+      "outage": 18.66,
+      "longest": 18.66,
+      "distance": 57.97,
+      "coverage": 28.42,
+      "connected_area": 138.5,
+      "visited": 57,
+      "next_visit": {
+        "n": 56,
+        "precision": 0.6,
+        "recall": 0.667,
+        "brier": 0.085
+      },
+      "prediction": {
+        "n": 891,
+        "precision": 0.608,
+        "recall": 0.914,
+        "brier": 0.204
+      },
+      "events": {
+        "avoid": 0,
+        "retreat": 0,
+        "probe": 0,
+        "view": 0
+      }
+    },
+    {
+      "seed": 103,
+      "policy": "reactive",
+      "status": "returned",
+      "forced": true,
+      "elapsed": 241.15,
+      "outage": 19.83,
+      "longest": 1.41,
+      "distance": 120.58,
+      "coverage": 46.19,
+      "connected_area": 165.75,
+      "visited": 147,
+      "next_visit": {
+        "n": 146,
+        "precision": 0.309,
+        "recall": 0.895,
+        "brier": 0.184
+      },
+      "prediction": {
+        "n": 1449,
+        "precision": 0.727,
+        "recall": 0.953,
+        "brier": 0.183
+      },
+      "events": {
+        "avoid": 0,
+        "retreat": 19,
+        "probe": 0,
+        "view": 0
+      }
+    },
+    {
+      "seed": 103,
+      "policy": "predictive",
+      "status": "returned",
+      "forced": false,
+      "elapsed": 169.15,
+      "outage": 4.83,
+      "longest": 1.41,
+      "distance": 84.58,
+      "coverage": 34.37,
+      "connected_area": 161.0,
+      "visited": 99,
+      "next_visit": {
+        "n": 98,
+        "precision": 0.25,
+        "recall": 0.5,
+        "brier": 0.06
+      },
+      "prediction": {
+        "n": 1078,
+        "precision": 0.611,
+        "recall": 0.791,
+        "brier": 0.217
+      },
+      "events": {
+        "avoid": 10,
+        "retreat": 4,
+        "probe": 12,
+        "view": 0
+      }
+    },
+    {
+      "seed": 103,
+      "policy": "survey",
+      "status": "returned",
+      "forced": true,
+      "elapsed": 193.74,
+      "outage": 19.24,
+      "longest": 1.41,
+      "distance": 96.87,
+      "coverage": 42.59,
+      "connected_area": 163.0,
+      "visited": 96,
+      "next_visit": {
+        "n": 95,
+        "precision": 0.326,
+        "recall": 0.833,
+        "brier": 0.253
+      },
+      "prediction": {
+        "n": 1336,
+        "precision": 0.713,
+        "recall": 0.965,
+        "brier": 0.185
+      },
+      "events": {
+        "avoid": 0,
+        "retreat": 18,
+        "probe": 0,
+        "view": 30
+      }
+    },
+    {
+      "seed": 103,
+      "policy": "vantage",
+      "status": "returned",
+      "forced": true,
+      "elapsed": 395.42,
+      "outage": 19.66,
+      "longest": 1.41,
+      "distance": 197.71,
+      "coverage": 52.02,
+      "connected_area": 183.5,
+      "visited": 130,
+      "next_visit": {
+        "n": 129,
+        "precision": 0.333,
+        "recall": 0.778,
+        "brier": 0.189
+      },
+      "prediction": {
+        "n": 1632,
+        "precision": 0.723,
+        "recall": 0.895,
+        "brier": 0.19
+      },
+      "events": {
+        "avoid": 0,
+        "retreat": 18,
+        "probe": 0,
+        "view": 58
       }
     }
   ]

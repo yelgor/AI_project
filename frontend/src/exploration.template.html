@@ -1,149 +1,79 @@
 <!doctype html>
-<html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Невідомий цех · Radio Lab</title>
-<style>
-*{box-sizing:border-box}body{font:15px/1.45 system-ui;margin:0;background:#07141b;color:#e5f0ef}
-main{max-width:1580px;margin:auto;padding:24px 3vw}header,.bar,.split,.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-header,.split{justify-content:space-between}header{border-bottom:1px solid #324148;padding-bottom:18px}
-.brand,small,time{font:600 12px ui-monospace,monospace;letter-spacing:1.2px}b,.brand{color:#79ead4}
-h1{font-size:clamp(25px,3vw,42px);font-weight:560;letter-spacing:-1px;margin:18px 0 6px}
-p,small{color:#a1b7bf;margin:4px 0 14px}button,select{color:inherit;background:#162b35;border:1px solid #3a505b;padding:9px 12px;border-radius:8px;cursor:pointer;font:inherit}
-button:hover,select:hover{border-color:#7dcece}#play{background:#77e8ce;color:#071a1a;font-weight:700;min-width:105px}
-input{accent-color:#76dfc9;flex:1;min-width:130px}time{letter-spacing:0}
-.bar{margin:20px 0}.maps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-article{border:1px solid #31444b;border-radius:13px;overflow:hidden;background:#10232c;padding:15px}
-article:last-child{border-color:#488b84}h2{font-size:18px;margin:0}article small{font-size:11px;letter-spacing:0;margin:2px 0}
-canvas{width:100%;display:block;border-radius:7px;margin:12px 0}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}strong{display:block;font-size:clamp(15px,1.5vw,22px);font-variant-numeric:tabular-nums}
-.reason{color:#bce9e3;font-size:14px;min-height:42px}.legend{font-size:13px;color:#b3c5cd;margin:14px 0}
-#ramp{display:inline-block;width:105px;height:9px;border-radius:4px}section{overflow:auto}
-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}
-td,th{padding:12px 8px;border-bottom:1px solid #2a414c;text-align:right}th{font-size:13px;color:#9cb5bf}td:first-child,th:first-child{text-align:left}
-summary{cursor:pointer;margin:16px 0}details{color:#adbdc8}#note{font-size:14px}#note:empty{display:none}
-@media(max-width:900px){.maps{grid-template-columns:1fr}main{max-width:600px}.bar{gap:6px}button,select{font-size:13px}article small{font-size:12px}}
-</style>
-<main>
-<header><span class="brand">◉ &nbsp; RADIO LAB &nbsp; / &nbsp; HUSKY A200</span><small>ЗАПИС СИМУЛЯЦІЇ &nbsp; · &nbsp; SIONNA RT &nbsp; / &nbsp; 0,5 М</small></header>
-<h1>Дослідження невідомого цеху</h1>
-<p>Три стратегії стартують з однієї бази. Скільки площі вдасться відкрити, зберігаючи зв’язок?</p>
-<div class="split">
-<div class="row"><select id="scene" aria-label="Сцена"></select>
-<select id="layer" aria-label="Шар карти">
-<option value="risk">Ризик втрати зв’язку</option><option value="mu">Прогноз RSSI</option>
-<option value="std">Невизначеність GPR</option><option value="free">Карта сканування</option>
-<option value="truth">Еталон Sionna RT</option></select>
-<button id="view">Об’ємний вигляд</button></div>
-<div class="row"><button id="avoid">Показати обхід ↗</button><button id="end">Результати</button></div></div>
-<div class="bar"><button id="play">▶ Старт</button><button id="zero" aria-label="На початок">↺</button>
-<time id="clock"></time><input type="range" id="scrub" min="0" step=".1" aria-label="Час">
-<select id="speed" aria-label="Швидкість"><option>1×</option><option>4×</option><option selected>10×</option><option>25×</option></select></div>
-<div id="maps" class="maps">Завантаження записів…</div>
-<div class="row legend"><span id="low"></span><span id="ramp"></span><span id="high"></span> · &nbsp; ◇ База &nbsp; ━ Шлях &nbsp; <b>┄ План</b> &nbsp; <span style="color:#ffad6c">┄ Альтернатива</span> &nbsp; ▧ Невідомо</div>
-<p id="note"></p>
-<section><h2>Підсумки місій</h2><table><thead><tr><th>Стратегія</th><th>Відкрито</th><th>Час, с</th><th>Шлях, м</th><th>Слабкий RSSI, с</th><th>Найдовше, с</th><th>На базі</th></tr></thead><tbody id="results"></tbody></table></section>
-<details open><summary>Як читати результати</summary><p id="explain"></p>
-<p>Рух по сітці з ідеальною одометрією та дальністю огляду 6 м. На графіку показано RSSI під час руху, пунктиром — поріг. Площа включає всі побачені вільні клітинки. Рішення оновлюють прогноз щонайбільше через шість кроків. Лише третя стратегія використовує його для планування.</p>
-<p>Еталон відображає повне поле Sionna RT для перевірки після запису. Мінімум −120 dBm включає випадки без знайденого променя. Слабкий RSSI є умовним показником, без моделювання пакетів. Об’ємний вигляд — схема поверх карти, висота стін умовна.</p></details>
-</main>
-<script>
-const $=id=>document.getElementById(id), names=['Без радіомоделі','Реактивна','Прогноз GPR'];
-const reasons={frontier:'Рух до межі видимості',retreat:'Слабкий сигнал. Відступ до останньої доброї точки',home:'Повернення на базу',complete:'Доступні цілі вичерпано',risk_limit:'Решта шляхів ризиковані. Повернення',predict:'Вибір цілі з урахуванням радіоризику',probe:'Дослідження зони високої невизначеності',avoid:'Обрано шлях із меншим піковим ризиком'};
-let D,S,t=0,max=0,playing=false,iso=false,last=0,cache=[],event=0;
-const colors=['#147c75','#44bf98','#e8bf59','#ed7850','#a93454'];
-function color(v){
- const f=Math.max(0,Math.min(3.999,v*4)),i=Math.floor(f);
- return 'rgb('+[1,3,5].map(j=>Math.round([i,i+1].map(k=>parseInt(colors[k].slice(j,j+2),16)).reduce((a,b)=>a+(b-a)*(f-i)))).join(',')+')'
-}
-const lut=Array.from({length:101},(_,i)=>color(i/100));
-function draw(run,n){
- const {history:h,frames,summary:m}=run,w=S.w,H=S.h,layer=$('layer').value;
- let i=h.findLastIndex(p=>p[0]<=t),f=frames.findLast(a=>a.i<=i),done=t>=m.elapsed;
- const [now,p,db,dist,weak,area]=h[i],next=h[i+1]||h[i],frac=next[0]>now?(t-now)/(next[0]-now):0;
- const a=$('map'+n),g=a.getContext('2d'),key=[S.seed,f.i,iso,layer].join('-');
- const xy=j=>[j%w+.5, H-Math.floor(j/w)-.5];
- const project=(x,y)=>iso?[402+(x-y-5.5)*6.1,54+(x+y)*4.72]:[x*12,y*12];
- const point=j=>project(...xy(j));
- function polygon(pts,fill){
-   g.beginPath();pts.forEach(s=>g.lineTo(...s));g.closePath();g.fillStyle=fill;g.fill();g.strokeStyle=fill;g.lineWidth=.75;g.stroke()
- }
- function tile(j,fill,wall){
-   const x=j%w,y=H-1-Math.floor(j/w);
-   if(!iso){g.fillStyle=fill;g.fillRect(x*12,y*12,12,12);return}
-   const v=[[x,y],[x+1,y],[x+1,y+1],[x,y+1]].map(u=>project(...u));
-   if(!wall){polygon(v,fill);return}
-   const roof=v.map(([a,b])=>[a,b-14]);
-   for(let k=1;k<=2;k++)polygon([v[k],v[k+1],roof[k+1],roof[k]],k===1?'#577581':'#375162');
-   polygon(roof,fill)
- }
- if(cache[n]?.key!==key){
-   g.fillStyle='#08161f';g.fillRect(0,0,a.width,a.height);
-   for(let k=0;k<w*H;k+=2){let [x,y]=point(k);g.fillStyle='#25404c';g.fillRect(x,y,2,2)}
-   const truth=layer==='truth',walls=truth?[]:f.walls.slice();
-   (truth?S.oracle:f.free).forEach((v,k)=>{
-     if(truth&&v===1){walls.push(k);return}
-     let risk=truth?(-v-40)/65:layer==='risk'?f.risk[k]/100:layer==='std'?f.std[k]/18:(-f.mu[k]-40)/65;
-     tile(truth?k:v,layer==='free'?'#335064':lut[Math.min(100,Math.max(0,Math.round(risk*100)))],false)
-   });
-   walls.sort((a,b)=>point(a)[1]-point(b)[1]).forEach(j=>tile(j,'#abc0c8',true));
-   const bg=document.createElement('canvas');bg.width=a.width;bg.height=a.height;bg.getContext('2d').drawImage(a,0,0);cache[n]={key,bg}
- }
- g.drawImage(cache[n].bg,0,0);
- function line(pts,c,dash,width){
-   g.beginPath();g.setLineDash(dash);g.lineWidth=width;g.strokeStyle=c;g.lineJoin='round';
-   pts.forEach(u=>g.lineTo(...u));g.stroke();g.setLineDash([])
- }
- const loc=point(p).map((x,j)=>x+(point(next[1])[j]-x)*frac),track=h.slice(0,i+1).map(x=>point(x[1])).concat([loc]);
- line(track,'#071a29',[],7);line(track,'#f8feff',[],3);
- if(!done){line(f.alt.map(point),'#ffad6c',[9,6],5);line(f.path.map(point),'#76ffeb',[7,4],5)}
- const [x,y]=point(h[0][1]);polygon([[x-10,y],[x,y-10],[x+10,y],[x,y+10]],'#ffee86');
- g.beginPath();g.arc(...loc,11,0,Math.PI*2);g.fillStyle=db<D.threshold?'#ff573b':'#052330';g.fill();g.strokeStyle='white';g.lineWidth=4;g.stroke();
- $('db'+n).textContent=db.toFixed(1)+' dBm';$('db'+n).style.color=db<D.threshold?'#ff916b':'#80ebcf';
- $('s'+n).innerHTML=[['Відкрито',area.toFixed(1)+'%'],['Слабкий RSSI',weak.toFixed(1)+' с'],['Шлях',dist.toFixed(1)+' м']].map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('');
- $('msg'+n).textContent=done?(m.status==='returned'?'На базі · '+m.elapsed+' с':'Зупинка · '+m.status):reasons[f.reason]||f.reason;
- const chart=$('c'+n).getContext('2d');chart.clearRect(0,0,804,96);
- const Y=v=>Math.max(2,Math.min(93,(-v-20)*.9));
- chart.strokeStyle='#e69466';chart.setLineDash([8,6]);chart.beginPath();chart.moveTo(0,Y(D.threshold));chart.lineTo(804,Y(D.threshold));chart.stroke();chart.setLineDash([]);
- chart.beginPath();chart.strokeStyle='#76dfc9';chart.lineWidth=3;
- for(let k=0;k<=i;k++)chart.lineTo(804*h[k][0]/max,Y(h[k][2]));chart.stroke();
-}
-function render(){
- $('clock').textContent=t.toFixed(1)+' / '+max.toFixed(0)+' с';$('scrub').value=t;
- S.runs.forEach(draw)
-}
-function stop(){playing=false;$('play').textContent='▶ Старт'}
-function seek(x){stop();t=x;render()}
-function tick(ts){
- if(!playing)return;
- t=Math.min(max,t+Math.min(.15,(ts-last)/1000)*parseInt($('speed').value));last=ts;render();
- if(t>=max)stop();else requestAnimationFrame(tick)
-}
-function legend(){
- const v=$('layer').value;
- $('low').textContent=v==='risk'?'0%':v==='std'?'0 dB':v==='free'?'Вільно':'−40 dBm';
- $('high').textContent=v==='risk'?'100%':v==='std'?'18 dB':v==='free'?'':'−105 dBm';
- $('ramp').style.background=v==='free'?'#335064':'linear-gradient(90deg,'+colors.join(',')+')';
- $('note').textContent=v==='truth'?'Повна карта для перевірки. Планувальник не бачить еталона.':'';
- render()
-}
-function select(){
- S=D.scenes[$('scene').selectedIndex];max=Math.max(...S.runs.map(r=>r.summary.elapsed));$('scrub').max=max;
- event=0;const pr=S.runs[2],q=pr.summary.prediction;
- $('avoid').disabled=!pr.frames.some(f=>f.reason==='avoid');
- $('results').innerHTML=S.runs.map(({summary:m},i)=>'<tr>'+[names[i],m.coverage+'%',m.elapsed,m.distance,m.outage,m.longest,m.status==='returned'?'Так':'Ні'].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
- const pct=x=>x==null?'—':(100*x).toFixed(1)+'%';
- $('explain').textContent='Ліміт '+D.budget+' с, поріг '+D.threshold+' dBm. Для GPR у '+q.n+' невідвіданих клітинках оцінено перший прогноз. При порозі ризику 50% виявлено '+pct(q.recall)+' зон слабкого сигналу за кількістю клітинок. Серед попереджень підтвердилося '+pct(q.precision)+'.';
- seek(Math.min(72,max));legend()
-}
-async function init(){
- const s=Uint8Array.from(atob('__RUNS__'),c=>c.charCodeAt(0));
- D=await new Response(new Blob([s]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
- $('scene').innerHTML=D.scenes.map(a=>'<option>Цех '+a.seed+' · 30 секцій</option>').join('');
- $('maps').innerHTML=names.map((name,i)=>'<article><div class="split"><h2>'+name+'</h2><small id="db'+i+'"></small></div><canvas width="804" height="672" id="map'+i+'"></canvas><div class="stats" id="s'+i+'"></div><canvas id="c'+i+'" width="804" height="96"></canvas><div class="reason" id="msg'+i+'"></div></article>').join('');
- $('play').onclick=()=>{if(playing)return stop();if(t>=max)t=0;playing=true;$('play').textContent='Ⅱ Пауза';last=performance.now();requestAnimationFrame(tick)};
- $('zero').onclick=()=>seek(0);$('end').onclick=()=>seek(max);$('scene').onchange=select;$('layer').onchange=legend;
- $('view').onclick=()=>{iso=!iso;$('view').textContent=iso?'План згори':'Об’ємний вигляд';render()};
- $('avoid').onclick=()=>{const r=S.runs[2],a=r.frames.filter(f=>f.reason==='avoid'),f=a[event++%a.length];$('layer').value='risk';legend();seek(r.history[f.i][0]);$('note').textContent='GPR · Бірюзовий пунктир показує обраний шлях, помаранчевий — відхилений варіант із більшим прогнозованим ризиком.'};
- $('scrub').oninput=e=>seek(+e.target.value);select()
-}
-init().catch(e=>{$('maps').textContent='Не вдалося відкрити запис. Потрібен сучасний браузер. '+e.message})
-</script></html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radio Lab · Дослідження цеху</title>
+<style>__CSS__</style>
+</head>
+<body>
+<header>
+  <div class="brand">RADIO<span> LAB</span></div><div class="sub">HUSKY · ДОСЛІДЖЕННЯ ЦЕХУ</div>
+  <nav><button id="mission" class="active">Місія</button><button id="compare">Порівняння</button><a href="/experiments.html">Експерименти</a><a href="/">Конструктор світу</a></nav>
+</header>
+<div class="lab-layout">
+  <aside class="mission-panel">
+    <p class="eyebrow">Сценарій</p><h2>Невідомий цех</h2>
+    <p class="hint">Husky шукає точки огляду, вимірює сигнал і залишає резерв на повернення до бази.</p>
+    <label>Середовище<select id="scene"></select></label>
+    <label>Ліміт слабкого сигналу<select id="limit"></select></label>
+    <label>Метод<select id="method"></select></label>
+    <button id="play" class="primary launch">Відтворити місію</button>
+    <button id="avoid" class="launch orange">Показати вибір маршруту</button>
+    <div class="section"><p class="eyebrow">Умови місії</p>
+      <div id="limits"></div>
+      <p class="hint">Для всіх методів діють однакові ліміти. Робот знає лише видиму частину цеху й отримані покази.</p>
+    </div>
+    <div class="section"><p class="eyebrow">Підсумок місії</p>
+      <div id="ranking"></div>
+      <p id="difference" class="hint"></p>
+    </div>
+    <details><summary>Як працює метод</summary><p class="hint" id="explain"></p></details>
+  </aside>
+  <main class="mission-main">
+    <div class="viewer">
+      <div id="viewport"></div>
+      <div class="view-toolbar">
+        <button id="fit">Весь світ</button><button id="close">Husky крупно</button>
+        <button id="top">Зверху</button><button id="view">3D карта сигналу</button>
+        <select id="layer" aria-label="Шар карти">
+          <option value="risk">Ризик слабкого RSSI</option>
+          <option value="mu">Прогноз RSSI</option>
+          <option value="height">3D висоти RSSI · прогноз</option>
+          <option value="std">Невизначеність GPR</option>
+          <option value="free">Карта сканування</option>
+          <option value="truth">Еталон Sionna RT</option>
+        </select>
+        <label><input id="walls" type="checkbox" checked> Усі стіни</label>
+        <button id="full">На весь екран</button>
+      </div>
+      <div class="source-badge" id="source">Завантаження записів…</div>
+      <div id="legend"></div>
+      <div class="hud">
+        <div><small>Відкрито</small><strong id="area">—</strong></div>
+        <div><small>RSSI</small><strong id="db">—</strong> <span>dBm</span></div>
+        <div><small>Слабкий сигнал</small><strong id="weak">—</strong></div>
+        <div><small>Шлях</small><strong id="dist">—</strong></div>
+      </div>
+    </div>
+    <div id="comparison" hidden>
+      <p class="eyebrow">Синхронні записи</p>
+      <h2 id="ctitle"></h2><div id="maps"></div>
+      <div class="scroll"><table><thead><tr><th>Підсумок</th><th>Відкрито</th><th>Час, с</th><th>Шлях, м</th><th>Слабкий RSSI, с</th><th>Максимум поспіль, с</th><th>База</th></tr></thead><tbody id="results"></tbody></table></div>
+      <p class="hint" id="analysis"></p>
+    </div>
+    <div class="experiment-status">
+      <div class="replay-controls"><button id="zero">На початок</button><input type="range" id="scrub" min="0" step=".001" aria-label="Час запису"><span id="clock"></span>
+        <select id="speed" aria-label="Швидкість"><option>1×</option><option>4×</option><option selected>10×</option><option>25×</option></select><button id="end">Фініш</button>
+      </div>
+      <div id="phase-track"><span>1 · Дослідження</span><span>2 · Відступ</span><span>3 · Повернення</span><span>4 · Фініш</span></div>
+      <h2 id="msg"></h2><p id="note"></p>
+      <canvas id="chart" width="1300" height="100"></canvas>
+    </div>
+  </main>
+</div>
+<!-- __THREE_LICENSE__ -->
+__RUNS__
+<script>__JS__</script>
+</body>
+</html>

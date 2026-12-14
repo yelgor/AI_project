@@ -10,7 +10,7 @@ from scipy.linalg import cho_factor, cho_solve, solve_triangular
 from scipy.spatial.distance import cdist
 from scipy.special import ndtr
 
-POLICIES = ("frontier", "reactive", "predictive")
+POLICIES = ("frontier", "reactive", "predictive", "survey", "vantage")
 UNKNOWN, FREE, WALL = -1, 0, 1
 RES = 0.5
 SPEED = 0.5
@@ -55,8 +55,10 @@ def posterior(samples, cells, threshold, grid, home):
     return mu, sigma, ndtr((threshold - mu) / sigma)
 
 
-def routes(start, allowed, penalties):
+def routes(start, allowed, penalties, clearance=None):
     """Eight-connected Dijkstra with no diagonal corner cutting. Costs in grid cells."""
+    if clearance is None:
+        clearance = allowed
     dist = {start: 0.0}
     parent = {start: None}
     heap = [(0.0, start)]
@@ -68,7 +70,7 @@ def routes(start, allowed, penalties):
         for dy, dx, w in NEIGHBORS:
             q = y + dy, x + dx
             if not allowed[q] or (
-                dy and dx and (not allowed[y + dy, x] or not allowed[y, x + dx])
+                dy and dx and (not clearance[y + dy, x] or not clearance[y, x + dx])
             ):
                 continue
             cost = d + w * (1 + penalties[q])
@@ -119,7 +121,9 @@ class Explorer:
         if self.policy != "frontier" and rssi < self.threshold:
             self.rejected.add(p)
 
-    def decide(self, grid, pos, seconds, *, home_speed=SPEED, reserve=14.0):
+    def decide(
+        self, grid, pos, seconds, *, home_speed=SPEED, reserve=14.0, compare_views=False
+    ):
         if pos not in self.samples:
             raise ValueError("Missing local measurement")
         allowed = ndimage.binary_erosion(grid == FREE, np.ones((3, 3)))
@@ -147,7 +151,7 @@ class Explorer:
             penalties = blank.copy()
             for p in self.rejected:
                 penalties[p] = 20
-            if self.policy == "predictive":
+            if self.policy in ("predictive", "vantage"):
                 penalties += 5 * risk**2
             _, safe_parents = routes(pos, allowed, penalties)
             safer = trace(safe_parents, self.home)
@@ -177,6 +181,38 @@ class Explorer:
         alt = trace(parent, plain)
         if self.policy == "frontier":
             return result(alt, "frontier")
+        if self.policy in ("vantage", "survey") and self.samples[pos] >= self.threshold:
+            from .vantage import next_view
+
+            path = next_view(
+                grid,
+                pos,
+                allowed,
+                candidates,
+                risk if self.policy == "vantage" else blank,
+                self.samples,
+                self.threshold,
+            )
+            if path:
+                if self.policy == "vantage":
+                    # Only for the replay. Keep the same map, samples and viewpoint
+                    # objective, switch off only the risk of unvisited cells.
+                    alt = (
+                        next_view(
+                            grid,
+                            pos,
+                            allowed,
+                            candidates,
+                            blank,
+                            self.samples,
+                            self.threshold,
+                        )
+                        if compare_views
+                        else []
+                    )
+                return result(path, "view", alt if path != alt else [])
+            self.returning = True
+            return result(back, "complete")
         if self.samples[pos] < self.threshold:
             # Move back along known good readings, then avoid the weak patch.
             good = [
@@ -184,6 +220,8 @@ class Explorer:
             ]
             if good:
                 return result(trace(parent, good[-1]), "retreat")
+            self.returning = True
+            return result(back, "home")
         if self.policy == "reactive":
             avoid = allowed.copy()
             for p in self.rejected:

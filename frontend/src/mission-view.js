@@ -49,8 +49,8 @@ export class MissionView{
    mesh.userData={...item,restQuaternion:mesh.quaternion.clone()};this.meshes.push(mesh);this.robot.add(mesh);
   }return this.manifest;
  }
- setScene(scenario){
-  const key=JSON.stringify([scenario.objects,scenario.tx,scenario.rx.mount_position,scenario.rx.mount_orientation_rad,scenario.robot]);if(key===this.key)return;
+ setScene(scenario,showLabels=true){
+  const key=JSON.stringify([showLabels,scenario.objects,scenario.tx,scenario.rx.mount_position,scenario.rx.mount_orientation_rad,scenario.robot]);if(key===this.key)return;
   this.key=key;this.scenario=scenario;this.clear(this.world);this.clear(this.overlay);this.surfaceMesh=null;this.surfaceStats=null;this.walls=[];
   for(const obj of scenario.objects){const floor=obj.center[2]+obj.size[2]/2<=.01;
    const geometry=new THREE.BoxGeometry(...obj.size);const material=new THREE.MeshStandardMaterial({color:floor?'#cad7bf':obj.material==='metal'?'#819397':'#b8b5a6',transparent:!floor,opacity:floor?1:.36,depthWrite:floor,roughness:.8});
@@ -58,7 +58,7 @@ export class MissionView{
    mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geometry),new THREE.LineBasicMaterial({color:'#8b9983',transparent:true,opacity:.55})));this.world.add(mesh);if(!floor)this.walls.push(mesh);
   }
   this.tx.position.fromArray(scenario.tx.position);this.rx.position.fromArray(scenario.rx.mount_position);
-  for(const obj of scenario.objects){if(obj.center[2]+obj.size[2]/2<=.01)continue;
+  if(showLabels)for(const obj of scenario.objects){if(obj.center[2]+obj.size[2]/2<=.01)continue;
    this.world.add(this.label(obj.label,[obj.center[0],obj.center[1],obj.center[2]+obj.size[2]/2+.4],'#526657'));}
   this.rx.quaternion.setFromEuler(new THREE.Euler(scenario.rx.mount_orientation_rad[2],scenario.rx.mount_orientation_rad[1],scenario.rx.mount_orientation_rad[0],'ZYX'));
   this.setPose({position:scenario.robot.position,quaternion_xyzw:new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),scenario.robot.yaw_rad).toArray()});

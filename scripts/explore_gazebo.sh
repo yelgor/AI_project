@@ -9,7 +9,7 @@ export OPENBLAS_NUM_THREADS=1 ROS_LOG_DIR=/tmp/ros-log GZ_HOMEDIR=/tmp/gazebo-us
 seed=${1:-17}
 policy=${2:-predictive}
 seconds=${3:-600}
-[[ "$seed" =~ ^[0-9]+$ && "$policy" =~ ^(reactive|predictive|frontier)$ && "$seconds" =~ ^[1-9][0-9]*$ ]] || exit 64
+[[ "$seed" =~ ^[0-9]+$ && "$policy" =~ ^(reactive|predictive|frontier|vantage|survey)$ && "$seconds" =~ ^[1-9][0-9]*$ ]] || exit 64
 mkdir -p "$RADIO_LAB_RUNTIME/navigation"
 cp "research/exploration/$seed.sdf" "$RADIO_LAB_RUNTIME/world.sdf"
 python3 -c 'import json,sys; print(json.dumps(dict(scenario=json.load(open(sys.argv[1])))))' "research/exploration/$seed.json" >"$RADIO_LAB_RUNTIME/active_scene.json"
