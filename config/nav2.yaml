@@ -62,6 +62,8 @@ behavior_server:
   robot_base_frame: base_link
   transform_tolerance: 0.5
 bt_navigator:
+  # Allow action acknowledgements while Gazebo and CPU ray tracing share the host (ms).
+  default_server_timeout: 200
   global_frame: map
   robot_base_frame: base_link
   odom_topic: platform/odom/filtered
