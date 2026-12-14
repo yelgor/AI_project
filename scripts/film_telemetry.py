@@ -1,10 +1,11 @@
 """Render the recorded Gazebo SLAM session and ROS loopback trace as two chapters."""
 
+import io
 import json
-import subprocess
 from pathlib import Path
 
 import matplotlib
+from film_encode import Recording
 
 matplotlib.use("Agg")
 import numpy as np
@@ -22,58 +23,22 @@ BG = "#f6f8f1"
 def render(name, frames):
     dest = ROOT / "docs/videos" / name
     dest.parent.mkdir(exist_ok=True, parents=True)
-    proc = subprocess.Popen(
-        [
-            "ffmpeg",
-            "-y",
-            "-loglevel",
-            "error",
-            "-framerate",
-            "12",
-            "-f",
-            "rawvideo",
-            "-pix_fmt",
-            "rgba",
-            "-s",
-            "1440x1068",
-            "-i",
-            "pipe:",
-            "-c:v",
-            "libx264",
-            "-threads",
-            "2",
-            "-crf",
-            "17",
-            "-preset",
-            "fast",
-            "-pix_fmt",
-            "yuvj420p",
-            "-movflags",
-            "+faststart",
-            str(dest),
-        ],
-        stdin=subprocess.PIPE,
-    )
-    try:
-        for fig, count in frames:
-            fig.canvas.draw()
-            raw = fig.canvas.buffer_rgba()
-            for _ in range(count):
-                proc.stdin.write(raw)
-            plt.close(fig)
-    finally:
-        proc.stdin.close()
-    if proc.wait():
-        raise RuntimeError("ffmpeg conversion failed")
+    recording = Recording(dest)
+    for fig, count in frames:
+        buf = io.BytesIO()
+        fig.savefig(buf, format="png", dpi=100)
+        recording.write(buf.getvalue(), count)
+        plt.close(fig)
+    recording.close()
 
 
 def panel(subtitle, headline, footer):
-    fig = plt.figure(figsize=(14.4, 10.68), dpi=100, facecolor=BG)
+    fig = plt.figure(figsize=(19.2, 10.8), dpi=100, facecolor=BG)
     fig.text(0.05, 0.936, "RADIO LAB", weight="bold", size=20, color=GREEN)
     fig.text(0.22, 0.94, subtitle, size=13, color=MUTED)
     fig.text(0.05, 0.85, headline, weight="bold", size=25, color=INK)
     fig.add_artist(Rectangle((0, 0), 1, 0.08, transform=fig.transFigure, color=INK))
-    fig.text(0.045, 0.033, footer, size=14, color="#f9fff4")
+    fig.text(0.045, 0.033, footer, size=17, color="#f9fff4")
     return fig
 
 

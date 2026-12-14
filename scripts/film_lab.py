@@ -1,9 +1,9 @@
 """Capture real Radio Lab interfaces using local Chromium and ffmpeg, one chapter per MP4."""
 
 import argparse
-import subprocess
 from pathlib import Path
 
+from film_encode import Recording
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,45 +29,16 @@ class Film:
             """title=>{
             const footer=document.createElement('div');
             footer.id='film-caption';
-            footer.style.cssText='position:fixed;z-index:99999;background:#1c4335;color:#fff;left:0;right:0;bottom:0;height:68px;display:flex;align-items:center;padding:0 28px;font:500 19px system-ui;pointer-events:none';
-            const b=document.createElement('b');b.style.cssText='color:#d1eab3;margin-right:25px;font-size:15px;letter-spacing:1px';b.textContent=title;
+            footer.style.cssText='position:fixed;z-index:99999;background:#1c4335;color:#fff;left:0;right:0;bottom:0;height:68px;display:flex;align-items:center;padding:0 28px;font:550 21px system-ui;pointer-events:none';
+            const b=document.createElement('b');b.style.cssText='color:#d1eab3;margin-right:25px;font-size:16px;letter-spacing:1px;white-space:nowrap';b.textContent=title;
             footer.append(b,document.createElement('span'));document.body.append(footer);
         }""",
             title,
         )
         self.p.add_style_tag(
-            content=".lab-layout,.layout{height:calc(100vh - 137px)!important}body{padding-bottom:68px}"
+            content=".lab-layout,.layout{height:calc(100vh - 137px)!important}body{padding-bottom:68px}.lab-layout .viewer{min-height:380px}.experiment-status{padding-block:8px!important}.experiment-status canvas{height:69px!important}"
         )
-        self.proc = subprocess.Popen(
-            [
-                "ffmpeg",
-                "-loglevel",
-                "error",
-                "-y",
-                "-framerate",
-                "12",
-                "-f",
-                "image2pipe",
-                "-vcodec",
-                "mjpeg",
-                "-i",
-                "pipe:",
-                "-c:v",
-                "libx264",
-                "-threads",
-                "2",
-                "-crf",
-                "17",
-                "-preset",
-                "fast",
-                "-pix_fmt",
-                "yuvj420p",
-                "-movflags",
-                "+faststart",
-                str(OUT / (name + ".mp4")),
-            ],
-            stdin=subprocess.PIPE,
-        )
+        self.proc = Recording(OUT / (name + ".mp4"))
 
     def shot(self, text=None, frames=22, delay=160):
         if text is not None:
@@ -75,15 +46,11 @@ class Film:
                 "(el,t)=>el.textContent=t", text
             )
         self.p.wait_for_timeout(delay)
-        data = self.p.screenshot(type="jpeg", quality=93)
-        for _ in range(frames):
-            self.proc.stdin.write(data)
+        self.proc.write(self.p.screenshot(type="png"), frames)
 
     def close(self):
         if self.proc:
-            self.proc.stdin.close()
-            if self.proc.wait():
-                raise RuntimeError("ffmpeg")
+            self.proc.close()
             self.proc = None
             if self.errors:
                 raise RuntimeError(self.errors)
@@ -103,6 +70,10 @@ class Film:
         )
         p.click("#start-mission")
         self.shot("Запускаються Gazebo та Nav2. Передавач залишається на базі.", 22)
+        p.wait_for_function(
+            """()=>{const s=window.experimentLab?.getState();return s?.mission?.status==='running'&&s?.experiment?.status==='running'&&s.experiment.experiment_id===s.mission.experiment_id}""",
+            timeout=190000,
+        )
         last = None
         for i in range(350):
             status = p.evaluate(
@@ -130,6 +101,74 @@ class Film:
             p.wait_for_timeout(680)
         else:
             raise RuntimeError("Mission timeout")
+
+    def screen(self):
+        p = self.p
+        self.open(
+            "17-screen", "/experiments.html?mode=screen", "17  /  ДИНАМІКА RSSI ТА RC"
+        )
+        p.wait_for_selector("#sweep")
+        p.click("#reference")
+        self.shot(
+            "Нерухомі Tx і Husky. Без металевого екрана приймач отримує −42,3 dBm на частоті 2,4 ГГц.",
+            48,
+        )
+        for i in range(13):
+            self.step(
+                i,
+                "Рухаємо лише екран. Для кожного положення Sionna RT розрахувала 644 точки поля.",
+                7,
+                "#sweep",
+            )
+        p.click("#weakest")
+        self.shot(
+            "При Y = −3 м маємо −80,0 dBm. Тут прийнята потужність зменшилася на 37,8 dB.",
+            46,
+        )
+        p.select_option("#field-type", "reference")
+        p.click("#top")
+        self.shot(
+            "Вигляд зверху. У різних точках сигнал може слабшати або посилюватися через відбиття.",
+            40,
+        )
+        p.select_option("#field-type", "reference-height")
+        p.click("#fit")
+        for value, message in [
+            (
+                "868",
+                "На 868 МГц змінюється довжина хвилі. Для матеріалів узято сталі коефіцієнти з 1 ГГц.",
+            ),
+            ("915", "915 МГц теж є наближенням. Усі три поля обчислено окремо."),
+            (
+                "2400",
+                "Повертаємося до 2,4 ГГц. Обираємо швидкість каналу й частоту команд.",
+            ),
+        ]:
+            p.select_option("#band", value)
+            self.shot(message, 37)
+        for value, message in [
+            (
+                "0",
+                "У режимі 9,6 кбіт/с достатньо місця для коротких команд і телеметрії. Карта відстає.",
+            ),
+            (
+                "1",
+                "При 57,6 кбіт/с поміщається карта 8 КіБ за 5 секунд. На великий звіт потрібно понад 3 хвилини.",
+            ),
+            (
+                "2",
+                "Навіть 250 кбіт/с замало для відео 1 Мбіт/с. Командний канал плануємо окремо.",
+            ),
+        ]:
+            p.select_option("#rate", value)
+            self.shot(message, 44)
+        p.select_option("#power", "0")
+        self.shot("Зменшуємо потужність. Запас у тіні падає нижче заданого порога.", 36)
+        p.click("#reference")
+        self.shot(
+            "Прибираємо екран. За тієї самої потужності запас знову достатній. Це розрахунок для моделі.",
+            45,
+        )
 
     def editor(self):
         p = self.p
@@ -394,6 +433,7 @@ class Film:
             "Серія отримує ідентифікатор. Результати кожної спроби записуються на диск.",
             24,
         )
+        watching = False
         for i in range(230):
             s = p.request.get(self.base + "/api/campaign/state").json()
             if not i % 10:
@@ -405,13 +445,17 @@ class Film:
                 )
             if s["status"] not in ("starting", "running", "finishing"):
                 break
+            if not watching and s["status"] == "running" and i >= 8:
+                p.select_option("#watch-worker", "0")
+                watching = True
             if i % 2 == 0:
                 self.shot(
-                    "Перебіг симуляції. У кожного воркера є власний ROS domain та Gazebo partition.",
+                    "Карта воркера оновлюється за вимірами місії. Висота показує прогноз RSSI.",
                     4,
                     80,
                 )
             p.wait_for_timeout(1600)
+        p.select_option("#watch-worker", "")
         p.wait_for_timeout(1600)
         print(str(s.get("quality"))[:320], flush=True)
         self.shot(
@@ -513,8 +557,34 @@ class Film:
             "Помаранчевий навантажувач рухається в першій секції. Робот перевіряє шлях за локальним сканом.",
             28,
         )
-        for t in range(0, 16):
-            self.step(t, n=4)
+        for t in range(0, 13, 2):
+            self.step(t, n=5)
+        self.step(
+            13,
+            "Промінь до бази перетинає зачинені ворота. Порівнюємо ту саму точку на 13-й секунді.",
+            34,
+        )
+        for layer, caption in [
+            (
+                "clear",
+                "Статична карта. Висота і колір показують рівень сигналу від бази.",
+            ),
+            (
+                "now",
+                "Зі змінами цеху. За воротами прямий сигнал у цій точці слабшає на 16 dB.",
+            ),
+            (
+                "loss",
+                "Висота показує додаткові втрати. Червоні ділянки зазнали найбільшого ослаблення.",
+            ),
+            (
+                "prediction",
+                "Робот отримує локальні виміри. Його прогноз GPR обмежений відкритою площею.",
+            ),
+            ("free", "Повертаємося до маршруту й положення рухомих об’єктів."),
+        ]:
+            p.select_option("#relief", layer)
+            self.shot(caption, 38, 330)
         self.step(
             18,
             "Ворота зачинені. Раніше відомий прохід доведеться перевірити знову.",
@@ -531,11 +601,14 @@ class Film:
                 "Контейнер змінив місце. Зіставте розташування з попереднім кадром.",
                 12,
             )
-        for t in range(60, 119, 3):
+        p.select_option("#relief", "loss")
+        for t in [80, 83, 84, 85, 88, 92, 99, 114, 115, 117]:
             self.step(
                 t,
-                "На 84-й секунді починається додаткове затухання на 24 dB. Воно триває 32 секунди.",
+                "На 84-й секунді починається додаткове загасання на 24 dB. Воно триває 32 секунди.",
+                7,
             )
+        p.select_option("#relief", "now")
         p.select_option("#dynamic", "0")
         self.shot(
             "Контрольний проїзд із нерухомою геометрією та без тимчасового затухання.",
@@ -756,6 +829,7 @@ if __name__ == "__main__":
             "grid",
             "advanced",
             "exploration",
+            "screen",
         ],
     )
     ap.add_argument("--url", default="http://127.0.0.1:8010")
@@ -772,7 +846,9 @@ if __name__ == "__main__":
             ],
         )
         film = Film(
-            browser.new_page(viewport={"width": 1440, "height": 1068}),
+            browser.new_page(
+                viewport={"width": 1536, "height": 864}, device_scale_factor=1.25
+            ),
             args.url.rstrip("/"),
         )
         try:

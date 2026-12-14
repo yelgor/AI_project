@@ -1,4 +1,4 @@
-"""Join all 16 annotated MP4 chapters without recompression. Require matching profiles."""
+"""Join all 17 annotated MP4 chapters without recompression. Require matching profiles."""
 
 import json
 import subprocess
@@ -71,6 +71,10 @@ CHAPTERS = [
         "Дослідження невідомого простору",
         "П’ять стратегій, часткова карта, прогноз і невизначеність, еталон і ліміти 5–30 с.",
     ),
+    (
+        "Рухомий екран та режими RC",
+        "Три частоти, 13 положень металевого екрана, 3D і 2D поля, запас сигналу й бюджет каналу.",
+    ),
 ]
 
 
@@ -83,17 +87,17 @@ def inspect(path):
     v = result["streams"][0]
     if (v["codec_name"], v["width"], v["height"], v["r_frame_rate"], v["pix_fmt"]) != (
         "h264",
-        1440,
-        1068,
-        "12/1",
-        "yuvj420p",
+        1920,
+        1080,
+        "24/1",
+        "yuv420p",
     ):
         raise ValueError(path)
     return int(v["nb_frames"])
 
 
 def stamp(frames):
-    m, s = divmod(frames // 12, 60)
+    m, s = divmod(frames // 24, 60)
     return f"{m:02}:{s:02}"
 
 
@@ -110,13 +114,13 @@ def main():
         n = inspect(path)
         meta += [
             "[CHAPTER]",
-            "TIMEBASE=1/12",
+            "TIMEBASE=1/24",
             f"START={total}",
             f"END={total + n}",
             f"title={i:02} · {name}",
         ]
         table.append(
-            f"| {stamp(total)} | [{i:02} · {name}]({path.name}) | {n / 12:.1f} с | {description} |"
+            f"| {stamp(total)} | [{i:02} · {name}]({path.name}) | {n / 24:.1f} с | {description} |"
         )
         total += n
     with tempfile.TemporaryDirectory() as temp:
@@ -176,7 +180,7 @@ def main():
 
 **[Повний відеопосібник · {stamp(total)}](radio-lab.mp4)** · [Загальний посібник](../RADIO_LAB.md) · [Інспекція](../INSPECTION.md)
 
-У файлі є 16 розділів з українськими назвами. Відкрийте MP4 у програвачі з підтримкою розділів або оберіть окреме відео нижче. На GitHub великі файли можна завантажити через **Download raw file**. Записи прискорені, з паузами й текстовими поясненнями, без звукової доріжки. Годинник місії показує час симуляції.
+Відео записано у Full HD 1920 × 1080, H.264, 24 кадри/с. У файлі є 17 розділів з українськими назвами. Відкрийте MP4 у програвачі з підтримкою розділів або оберіть окреме відео нижче. На GitHub великі файли можна завантажити через **Download raw file**. Записи прискорені, з паузами й текстовими поясненнями, без звукової доріжки. Годинник місії показує час симуляції.
 
 | Початок | Окреме відео | Довжина | Що показано |
 |---|---|---:|---|
@@ -187,9 +191,11 @@ def main():
 ## Джерела кадрів
 
 - Розділи 01–05 і 16 відтворюють результати сіткових симуляцій у Radio Lab. [48 інспекцій](../../research/inspection/results.csv) і [120 досліджень цеху](../../research/exploration/limits.csv) мають різні завдання.
-- Розділи 06–11 записані через браузер із запущеним сервісом Radio Lab. Для 06, 07, 08 та 11 збережено [ZIP і дані перевірки](../../research/showcase/README.md). Розділи 09 і 10 також використовують готові дослідницькі архіви.
+- Розділи 06–11 записані через браузер із запущеним сервісом Radio Lab. Для 06, 07, 08 та 11 збережено [ZIP і дані перевірки](../../research/showcase/full-hd/README.md). Розділи 09 і 10 також використовують готові дослідницькі архіви.
 - Розділи 12 і 13 показують [пілотні записи](../../research/grid-pilot/train/) та архіви [coverage-3d](../../research/coverage-3d/) і [advanced-3d](../../research/advanced-3d/).
 - Розділ 14 побудовано за [часовою шкалою SLAM](../../research/exploration/gazebo-vantage-41.jsonl). Розділ 15 показує фактичну останню команду кожної фази [локального тесту ROS](../../research/inspection/bench.json). Пульта та фізичного Husky до стенда не підключали.
+
+- Розділ 17 показує [окремий дослід](../RC.md) у Sionna RT з нерухомим приймачем і металевим екраном. Для частот нижче 1 ГГц використано наближення властивостей матеріалів.
 
 ## Як перезаписати
 
@@ -205,7 +211,7 @@ python scripts/film_lab.py inspection
 python scripts/film_lab.py editor live
 # Зупиніть симуляцію попередньої місії перед новим ручним запуском.
 python scripts/film_lab.py manual research recordings campaign
-python scripts/film_lab.py grid advanced exploration
+python scripts/film_lab.py grid advanced exploration screen
 python scripts/film_telemetry.py
 python scripts/assemble_tour.py
 ```
