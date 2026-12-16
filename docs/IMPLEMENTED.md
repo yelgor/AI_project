@@ -1,6 +1,6 @@
 # Що реалізовано в Radio Lab для Husky A200
 
-Стан гілки `codex/unknown-radio-exploration` на 14 грудня 2026 року. [Звіт PDF](report/methods.pdf) · [Посібник](RADIO_LAB.md) · [Всі відео](videos/README.md) · [Перевірки](VERIFICATION.md)
+Стан гілки `unknown-radio-exploration` на 14 грудня 2026 року. [Звіт PDF](report/methods.pdf) · [Посібник](RADIO_LAB.md) · [Всі відео](videos/README.md) · [Перевірки](VERIFICATION.md)
 
 ## Сцена, рух та вимірювання
 
